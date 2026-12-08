@@ -2,18 +2,72 @@ package vanillaatlas.gametest
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
+import net.minecraft.core.component.DataComponents
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.MapItem
 import net.minecraft.world.item.Items
+import vanillaatlas.AtlasContents
 import vanillaatlas.AtlasItem
+import vanillaatlas.AtlasScreen
 import vanillaatlas.ModContent
 
 /**
  * End-to-end tests in a real client and integrated server, driven with keyboard and mouse.
  * For what needs client and server together (prediction, creative mode, screens).
  */
+private const val GLFW_KEY_ESCAPE = 256
+
 class AtlasClientGameTests : FabricClientGameTest {
     override fun runTest(context: ClientGameTestContext) {
         sneakUseEmptiesTheAtlasInCreative(context)
+        theScreenListsTheMapsAndTakesThemOut(context)
+    }
+
+    /** Use opens the screen; clicking a map puts it on the cursor (docs/requisitos/gestion-de-mapas.md). */
+    private fun theScreenListsTheMapsAndTakesThemOut(context: ClientGameTestContext) {
+        context.worldBuilder().create().use { world ->
+            val server = world.server
+            server.runOnServer<RuntimeException> { s ->
+                val player = s.playerList.players.single()
+                val level = player.level()
+                // Seven maps around the player, in the vanilla grid, and some empty maps.
+                val maps = (0 until 7).map { i -> MapItem.create(level, (i % 3 - 1) * 128, (i / 3 - 1) * 128, 0, true, false) }
+                val atlas = ItemStack(ModContent.ATLAS)
+                atlas.set(ModContent.ATLAS_CONTENTS, AtlasContents(maps.map { ItemStackTemplate.fromNonEmptyStack(it) }, 12))
+                player.setItemInHand(InteractionHand.MAIN_HAND, atlas)
+            }
+            context.waitTicks(20)
+
+            context.input.pressKey { it.keyUse }
+            context.waitForScreen(AtlasScreen::class.java)
+            context.waitTicks(5)
+            context.takeScreenshot("atlas-screen")
+
+            // Click the first map (north-west), in window pixels.
+            val (x, y) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
+                val (cx, cy) = (mc.gui.screen() as AtlasScreen).mapCellCenter(0)
+                val scale = mc.window.guiScale.toDouble()
+                cx * scale to cy * scale
+            }
+            context.input.setCursorPos(x, y)
+            context.input.pressMouse(0)
+            context.waitTicks(5)
+            context.takeScreenshot("atlas-screen-map-taken")
+
+            server.runOnServer<RuntimeException> { s ->
+                val player = s.playerList.players.single()
+                val carried = player.containerMenu.carried
+                val inside = AtlasItem.contentsOf(player.mainHandItem)
+                check(carried.`is`(Items.FILLED_MAP)) { "a map is on the cursor, not $carried" }
+                check(inside.maps.size == 6) { "6 maps left in the atlas, not ${inside.maps.size}" }
+                val takenCenter = inside.mapInfos.none { it.id == carried.get(DataComponents.MAP_ID) }
+                check(takenCenter) { "the taken map is no longer inside" }
+            }
+            context.input.pressKey(GLFW_KEY_ESCAPE)
+        }
     }
 
     /** Regression: in creative the maps were dropped but stayed in the atlas, duplicating them. */
@@ -26,6 +80,8 @@ class AtlasClientGameTests : FabricClientGameTest {
 
             // Sneak + use, held for two seconds, with the player's key bindings.
             context.input.holdKey { it.keyShift }
+            context.waitTicks(5) // as a player does: sneak first, or use opens the atlas screen
+            check(context.computeOnClient<Boolean, RuntimeException> { it.player!!.isShiftKeyDown }) { "sneaking" }
             context.input.holdKeyFor({ it.keyUse }, 40)
             context.input.releaseKey { it.keyShift }
             context.waitTicks(20)

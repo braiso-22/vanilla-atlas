@@ -57,6 +57,22 @@
   y hacer clic sobre un mapa. Y una **copia de un mapa que ya está dentro** se rechaza
   (suena el fallo del bundle): comparten el mismo dibujo, así que guardarla no aporta nada.
 
+### Al implementar «ver los mapas» (paso 5a)
+
+- 2026-12-08: las **pestañas de escala son una fila de botones** dentro de la ventana, con el
+  de la escala actual sin poder pulsar (como las filas de opciones de vanilla). Unas pestañas
+  sobre la ventana se salían de la pantalla en ventanas pequeñas.
+- 2026-12-08: el **selector de dimensión** es un botón arriba a la derecha que pasa a la
+  siguiente dimensión con mapas; empieza en la tuya.
+- 2026-12-08: el **hueco de los mapas vacíos** está arriba a la derecha; vacío, muestra un
+  mapa vacío desvaído. Admite mapas vacíos con clic y con mayúsculas + clic desde el
+  inventario. Con mayúsculas + clic, un mapa dibujado del inventario entra en el atlas.
+- 2026-12-08: con la interfaz abierta **el atlas no se puede mover** de su hueco.
+- 2026-12-08: cada mapa de la lista se dibuja sobre **pergamino**: un mapa sin explorar se ve
+  como papel, no como un hueco vacío. Al pasar el ratón muestra nombre y centro.
+- 2026-12-08: al abrir la interfaz, el servidor manda el dibujo de **todos** los mapas del
+  atlas (el cliente solo conoce los que se sostienen o están en marcos).
+
 ## Abierto
 
 - Nada por ahora.

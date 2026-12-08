@@ -3,7 +3,12 @@ package vanillaatlas
 import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.SimpleMenuProvider
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData
+import java.util.Optional
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.Entity
@@ -39,6 +44,11 @@ import java.util.function.Consumer
 class AtlasItem(properties: Properties) : MapItem(properties) {
 
     override fun inventoryTick(itemStack: ItemStack, level: ServerLevel, owner: Entity, slot: EquipmentSlot?) {
+        // Keep where each map is, for the screen (the client does not know it).
+        val contents = contentsOf(itemStack)
+        val withInfos = contents.withInfosFrom(level::getMapData)
+        if (withInfos !== contents) itemStack.set(ModContent.ATLAS_CONTENTS, withInfos)
+
         // Not while it is being emptied: it would turn its empty maps into maps of this spot
         // as fast as they are dropped.
         val beingEmptied = owner is LivingEntity && owner.isUsingItem && owner.useItem === itemStack
@@ -98,13 +108,30 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
 
     // Sneak + use empties the atlas, map by map while held, like a bundle.
 
+    // Use without sneaking opens the atlas screen.
+
     override fun use(level: Level, player: Player, hand: InteractionHand): InteractionResult {
         val atlas = player.getItemInHand(hand)
-        if (player.isSecondaryUseActive && !contentsOf(atlas).isEmpty) {
+        if (player.isSecondaryUseActive) {
+            if (contentsOf(atlas).isEmpty) return InteractionResult.PASS
             player.startUsingItem(hand)
             return InteractionResult.SUCCESS
         }
-        return super.use(level, player, hand)
+        if (atlas.count != 1) return InteractionResult.PASS
+        if (player is ServerPlayer) openScreen(player, hand, atlas)
+        return InteractionResult.SUCCESS
+    }
+
+    private fun openScreen(player: ServerPlayer, hand: InteractionHand, atlas: ItemStack) {
+        player.openMenu(SimpleMenuProvider({ id, inventory, _ -> AtlasMenu(id, inventory, hand) }, atlas.hoverName))
+        // The client only knows the pixels of maps held or in frames: send all of the atlas's.
+        for (id in contentsOf(atlas).mapIds) {
+            val data = player.level().getMapData(id) ?: continue
+            val patch = MapItemSavedData.MapPatch(0, 0, 128, 128, data.colors.copyOf())
+            player.connection.send(
+                ClientboundMapItemDataPacket(id, data.scale, data.locked, Optional.of(data.decorations.toList()), Optional.of(patch)),
+            )
+        }
     }
 
     // Runs on both sides, like the bundle: the client must empty its copy too, or in creative

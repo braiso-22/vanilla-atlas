@@ -6,6 +6,7 @@ import net.minecraft.world.item.CreativeModeTab
 import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.ItemStack
 import net.neoforged.fml.common.Mod
+import net.neoforged.fml.loading.FMLEnvironment
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent
 import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.neoforged.neoforge.registries.RegisterEvent
@@ -25,8 +26,13 @@ object VanillaAtlasNeoForge {
                 Registries.ITEM -> ModContent.registerItems { key, item ->
                     event.register(Registries.ITEM, key.identifier()) { item }
                 }
+                Registries.MENU -> ModContent.registerMenus { id, type ->
+                    event.register(Registries.MENU, id) { type }
+                }
             }
         }
+
+        if (FMLEnvironment.getDist().isClient) VanillaAtlasNeoForgeClient.init()
 
         FORGE_BUS.addListener<ServerTickEvent.Post> { event -> DelayedTasks.tick(event.server) }
 

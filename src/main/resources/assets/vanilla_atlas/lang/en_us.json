@@ -1,5 +1,9 @@
 {
   "item.vanilla_atlas.atlas": "Atlas",
   "item.vanilla_atlas.atlas.maps": "Maps: %s",
-  "item.vanilla_atlas.atlas.empty_maps": "Empty maps: %s/%s"
+  "item.vanilla_atlas.atlas.empty_maps": "Empty maps: %s/%s",
+  "gui.vanilla_atlas.no_maps": "No maps of this scale",
+  "gui.vanilla_atlas.map_center": "Centre: %s, %s",
+  "gui.vanilla_atlas.take_map": "Click: take · Shift-click: to inventory",
+  "gui.vanilla_atlas.scale": "Maps at scale 1:%s"
 }

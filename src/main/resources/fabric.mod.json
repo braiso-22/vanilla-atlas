@@ -16,6 +16,12 @@
         "adapter": "kotlin",
         "value": "vanillaatlas.VanillaAtlasFabric"
       }
+    ],
+    "client": [
+      {
+        "adapter": "kotlin",
+        "value": "vanillaatlas.VanillaAtlasFabricClient"
+      }
     ]
   },
   "mixins": [
