@@ -5,5 +5,9 @@
   "gui.vanilla_atlas.no_maps": "No hay mapas de esta escala",
   "gui.vanilla_atlas.map_center": "Centro: %s, %s",
   "gui.vanilla_atlas.take_map": "Clic: coger · Mayús+clic: al inventario",
-  "gui.vanilla_atlas.scale": "Mapas a escala 1:%s"
+  "gui.vanilla_atlas.scale": "Mapas a escala 1:%s",
+  "gui.vanilla_atlas.mode.list": "Mapas",
+  "gui.vanilla_atlas.mode.mosaic": "Mapa",
+  "gui.vanilla_atlas.mode.tooltip": "Mapas: para sacarlos. Mapa: dónde están, arrastra para moverte.",
+  "gui.vanilla_atlas.no_maps_here": "No hay mapas en esta dimensión"
 }

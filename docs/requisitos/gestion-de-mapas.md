@@ -73,6 +73,17 @@
 - 2026-12-08: al abrir la interfaz, el servidor manda el dibujo de **todos** los mapas del
   atlas (el cliente solo conoce los que se sostienen o están en marcos).
 
+### Al implementar «ver el mapa» (paso 5b)
+
+- 2026-12-08: un **botón arriba** cambia entre «Mapas» (la lista) y «Mapa» (el mosaico); el
+  atlas recuerda el último.
+- 2026-12-08: el mosaico **se mueve arrastrando** con el ratón; no hay zoom: cada mapa de la
+  escala elegida mide 64 píxeles de interfaz.
+- 2026-12-08: el mosaico **empieza centrado en el jugador** (o en los mapas, si ves otra
+  dimensión).
+- 2026-12-08: los mapas de la escala elegida van **sobre pergamino y tapan** a los de otras
+  escalas, que se dibujan debajo desvaídos (primero los más grandes).
+
 ## Abierto
 
 - Nada por ahora.

@@ -19,8 +19,10 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.saveddata.maps.MapId
 
 /**
- * The atlas screen. «Ver los mapas»: the atlas's maps of one scale and dimension, row by row
- * from north to south and west to east, to take them out. Client only.
+ * The atlas screen, in two modes. «Ver los mapas»: the atlas's maps of one scale and dimension,
+ * row by row from north to south and west to east, to take them out. «Ver el mapa»: the same
+ * maps where they are in the world, dragged around, with maps of other scales filling the gaps
+ * half transparent. Client only.
  * See docs/requisitos/gestion-de-mapas.md.
  */
 class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
@@ -30,7 +32,15 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     private lateinit var dimension: ResourceKey<Level>
     private lateinit var dimensionButton: Button
     private val scaleButtons = ArrayList<Button>()
+    private lateinit var modeButton: Button
     private val mapStates = HashMap<MapId, MapRenderState>()
+
+    // «Ver el mapa»: the block at the centre of the view, and whether it is being dragged.
+    private var viewX = 0.0
+    private var viewZ = 0.0
+    private var dragging = false
+
+    private val mosaic get() = menu.contents.lastMode == AtlasContents.MODE_MOSAIC
 
     init {
         titleLabelY = 6
@@ -40,6 +50,13 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     override fun init() {
         super.init()
         dimension = minecraft.level!!.dimension()
+        centreView()
+        modeButton = addRenderableWidget(
+            Button.builder(modeName()) { toggleMode() }
+                .bounds(leftPos + WIDTH - 8 - 70 - 2 - MODE_BUTTON_WIDTH, topPos + 3, MODE_BUTTON_WIDTH, 13)
+                .tooltip(Tooltip.create(Component.translatable("gui.vanilla_atlas.mode.tooltip")))
+                .build(),
+        )
         dimensionButton = addRenderableWidget(
             Button.builder(dimensionName(dimension)) { cycleDimension() }
                 .bounds(leftPos + WIDTH - 8 - 70, topPos + 3, 70, 13)
@@ -55,6 +72,27 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
             )
         }
         updateScaleButtons()
+    }
+
+    private fun modeName(): Component =
+        Component.translatable(if (mosaic) "gui.vanilla_atlas.mode.mosaic" else "gui.vanilla_atlas.mode.list")
+
+    private fun toggleMode() {
+        clickButton(if (mosaic) AtlasMenu.MODE_LIST_BUTTON else AtlasMenu.MODE_MOSAIC_BUTTON)
+        modeButton.message = modeName()
+    }
+
+    /** «Ver el mapa» starts where the player is, or on the maps of another dimension. */
+    private fun centreView() {
+        val player = minecraft.player!!
+        if (dimension == player.level().dimension()) {
+            viewX = player.x
+            viewZ = player.z
+        } else {
+            val maps = menu.contents.mapInfos.filter { it.dimension == dimension }
+            viewX = maps.map { it.centerX }.average().takeIf { !it.isNaN() } ?: 0.0
+            viewZ = maps.map { it.centerZ }.average().takeIf { !it.isNaN() } ?: 0.0
+        }
     }
 
     private fun selectScale(scale: Int) {
@@ -83,6 +121,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         dimension = all[(all.indexOf(dimension) + 1) % all.size]
         dimensionButton.message = dimensionName(dimension)
         scrollRow = 0
+        centreView()
     }
 
     private fun dimensionName(key: ResourceKey<Level>): Component {
@@ -97,10 +136,14 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     fun mapCellCenter(index: Int): Pair<Int, Int> =
         leftPos + GRID_X + index % COLUMNS * CELL + CELL / 2 to topPos + GRID_Y + index / COLUMNS * CELL + CELL / 2
 
+    /** The block at the centre of «ver el mapa»; for tests. */
+    val viewCentre: Pair<Double, Double> get() = viewX to viewZ
+
     private fun maxScrollRow(count: Int) = maxOf(0, (count + COLUMNS - 1) / COLUMNS - ROWS)
 
-    /** The map under the mouse, if any. */
+    /** The map under the mouse in «ver los mapas», if any. */
     private fun mapAt(mouseX: Double, mouseY: Double): MapInfo? {
+        if (mosaic) return null
         val x = mouseX - (leftPos + GRID_X)
         val y = mouseY - (topPos + GRID_Y)
         if (x < 0 || y < 0 || x >= COLUMNS * CELL || y >= ROWS * CELL) return null
@@ -115,11 +158,33 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
             clickButton(AtlasMenu.takeMapButton(map.id, toInventory = event.hasShiftDown()))
             return true
         }
+        if (mosaic && mapAtArea(event.x(), event.y())) {
+            dragging = true
+            return true
+        }
         return super.mouseClicked(event, doubleClick)
     }
 
+    override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
+        if (dragging) {
+            val blocksPerPixel = 1.0 / pixelsPerBlock()
+            viewX -= dx * blocksPerPixel
+            viewZ -= dy * blocksPerPixel
+            return true
+        }
+        return super.mouseDragged(event, dx, dy)
+    }
+
+    override fun mouseReleased(event: MouseButtonEvent): Boolean {
+        if (dragging) {
+            dragging = false
+            return true
+        }
+        return super.mouseReleased(event)
+    }
+
     override fun mouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double): Boolean {
-        if (mapAtArea(x, y)) {
+        if (!mosaic && mapAtArea(x, y)) {
             scrollRow = (scrollRow - scrollY.toInt()).coerceIn(0, maxScrollRow(shownMaps().size))
             return true
         }
@@ -163,6 +228,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
 
     private fun extractAtlas(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         updateScaleButtons() // the scale can also change on the server
+        modeButton.message = modeName()
         panel(graphics, leftPos, topPos, WIDTH, HEIGHT)
         for (slot in menu.slots) {
             if (slot.isActive) sprite(graphics, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18)
@@ -174,7 +240,49 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
             graphics.item(EMPTY_MAP_ICON, x, y)
             graphics.fill(x, y, x + 16, y + 16, FADE)
         }
-        extractGrid(graphics, mouseX, mouseY)
+        if (mosaic) extractMosaic(graphics) else extractGrid(graphics, mouseX, mouseY)
+    }
+
+    /** A map of the chosen scale is drawn this big in «ver el mapa». */
+    private fun pixelsPerBlock(): Double = MOSAIC_MAP_SIZE.toDouble() / (128 shl menu.contents.defaultScale)
+
+    private fun extractMosaic(graphics: GuiGraphicsExtractor) {
+        val x0 = leftPos + GRID_X
+        val y0 = topPos + GRID_Y
+        val width = MOSAIC_WIDTH
+        val height = ROWS * CELL
+        inset(graphics, x0, y0, width, height)
+
+        val scale = menu.contents.defaultScale
+        val maps = menu.contents.mapInfos.filter { it.dimension == dimension }
+        val ppb = pixelsPerBlock()
+        val originX = x0 + width / 2.0 - viewX * ppb
+        val originZ = y0 + height / 2.0 - viewZ * ppb
+        fun bounds(map: MapInfo): Pair<Float, Float> {
+            val half = (64 shl map.scale)
+            return (originX + (map.centerX - half) * ppb).toFloat() to (originZ + (map.centerZ - half) * ppb).toFloat()
+        }
+        fun size(map: MapInfo) = ((128 shl map.scale) * ppb).toFloat()
+
+        graphics.enableScissor(x0, y0, x0 + width, y0 + height)
+        // Other scales underneath, bigger first, faded: they show the areas you have but not at
+        // this scale. Then the maps of this scale, each on parchment, covering them.
+        for (map in maps.filter { it.scale != scale }.sortedByDescending { it.scale }) {
+            val (x, y) = bounds(map)
+            val size = size(map)
+            extractMap(graphics, map.id, x, y, size)
+            graphics.fill(x.toInt(), y.toInt(), (x + size).toInt(), (y + size).toInt(), OTHER_SCALE_FADE)
+        }
+        for (map in maps.filter { it.scale == scale }) {
+            val (x, y) = bounds(map)
+            val size = size(map)
+            graphics.fill(x.toInt(), y.toInt(), (x + size).toInt(), (y + size).toInt(), PARCHMENT)
+            extractMap(graphics, map.id, x, y, size)
+        }
+        if (maps.isEmpty()) {
+            graphics.centeredText(font, Component.translatable("gui.vanilla_atlas.no_maps_here"), x0 + width / 2, y0 + height / 2 - 4, GRAY)
+        }
+        graphics.disableScissor()
     }
 
     private fun extractGrid(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
@@ -191,7 +299,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
             val y = y0 + row * CELL
             graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, PARCHMENT_EDGE)
             graphics.fill(x + 2, y + 2, x + CELL - 2, y + CELL - 2, PARCHMENT)
-            extractMap(graphics, map.id, x + 2, y + 2, CELL - 4)
+            extractMap(graphics, map.id, x + 2f, y + 2f, CELL - 4f)
             if (map == hovered) graphics.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, HOVER)
         }
         if (maps.isEmpty()) {
@@ -208,16 +316,16 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         hovered?.let { extractMapTooltip(graphics, it, mouseX, mouseY) }
     }
 
-    private fun extractMap(graphics: GuiGraphicsExtractor, id: MapId, x: Int, y: Int, size: Int) {
+    private fun extractMap(graphics: GuiGraphicsExtractor, id: MapId, x: Float, y: Float, size: Float) {
         val data = minecraft.level!!.getMapData(id)
         if (data == null) {
-            graphics.fill(x, y, x + size, y + size, UNKNOWN_MAP)
+            graphics.fill(x.toInt(), y.toInt(), (x + size).toInt(), (y + size).toInt(), UNKNOWN_MAP)
             return
         }
         val state = mapStates.getOrPut(id) { MapRenderState() }
         minecraft.mapRenderer.extractRenderState(id, data, state)
         graphics.pose().pushMatrix()
-        graphics.pose().translate(x.toFloat(), y.toFloat())
+        graphics.pose().translate(x, y)
         graphics.pose().scale(size / 128f, size / 128f)
         graphics.map(state)
         graphics.pose().popMatrix()
@@ -234,7 +342,9 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     }
 
     private fun extractAtlasLabels(graphics: GuiGraphicsExtractor) {
-        graphics.text(font, title, titleLabelX, titleLabelY, LABEL, false)
+        // Room for the title before the buttons; a long name is cut.
+        val room = WIDTH - 8 - 70 - 2 - MODE_BUTTON_WIDTH - 2 - titleLabelX
+        graphics.text(font, font.plainSubstrByWidth(title.string, room), titleLabelX, titleLabelY, LABEL, false)
         graphics.text(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, LABEL, false)
     }
 
@@ -269,6 +379,9 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         const val SCROLLBAR_X = GRID_X + COLUMNS * CELL + 4
         const val SCALE_BUTTONS_Y = 20
         const val SCALE_BUTTON_WIDTH = 26
+        const val MODE_BUTTON_WIDTH = 46
+        const val MOSAIC_WIDTH = SCROLLBAR_X + 12 - GRID_X
+        const val MOSAIC_MAP_SIZE = 64
 
         private const val LABEL = 0xFF404040.toInt()
         private const val BLACK = 0xFF000000.toInt()
@@ -279,6 +392,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         private const val SLOT_BACKGROUND = 0xFF8B8B8B.toInt()
         private const val HOVER = 0x80FFFFFF.toInt()
         private const val UNKNOWN_MAP = 0xFFD8CFA8.toInt()
+        private const val OTHER_SCALE_FADE = 0x80C6C6C6.toInt()
         private const val FADE = 0xA08B8B8B.toInt()
         private val EMPTY_MAP_ICON = net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MAP)
         private const val PARCHMENT = 0xFFE6D9B0.toInt()

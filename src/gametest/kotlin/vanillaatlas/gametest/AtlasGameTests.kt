@@ -338,6 +338,17 @@ class AtlasGameTests {
     }
 
     @GameTest
+    fun remembersTheLastMode(helper: GameTestHelper) {
+        val atlas = atlasWith()
+        val (player, menu) = openAtlas(helper, atlas)
+        menu.clickMenuButton(player, AtlasMenu.MODE_MOSAIC_BUTTON)
+        helper.assertEquals(AtlasItem.contentsOf(atlas).lastMode, AtlasContents.MODE_MOSAIC, "mode after choosing the map")
+        menu.clickMenuButton(player, AtlasMenu.MODE_LIST_BUTTON)
+        helper.assertEquals(AtlasItem.contentsOf(atlas).lastMode, AtlasContents.MODE_LIST, "mode after choosing the list")
+        helper.succeed()
+    }
+
+    @GameTest
     fun theScaleTabsSetTheDefaultScale(helper: GameTestHelper) {
         val atlas = atlasWith()
         val (player, menu) = openAtlas(helper, atlas)

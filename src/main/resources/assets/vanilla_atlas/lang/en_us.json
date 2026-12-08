@@ -5,5 +5,9 @@
   "gui.vanilla_atlas.no_maps": "No maps of this scale",
   "gui.vanilla_atlas.map_center": "Centre: %s, %s",
   "gui.vanilla_atlas.take_map": "Click: take · Shift-click: to inventory",
-  "gui.vanilla_atlas.scale": "Maps at scale 1:%s"
+  "gui.vanilla_atlas.scale": "Maps at scale 1:%s",
+  "gui.vanilla_atlas.mode.list": "Maps",
+  "gui.vanilla_atlas.mode.mosaic": "Map",
+  "gui.vanilla_atlas.mode.tooltip": "Maps: to take them out. Map: where they are, drag to move.",
+  "gui.vanilla_atlas.no_maps_here": "No maps in this dimension"
 }

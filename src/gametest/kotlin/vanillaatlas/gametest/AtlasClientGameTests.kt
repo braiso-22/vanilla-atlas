@@ -33,8 +33,11 @@ class AtlasClientGameTests : FabricClientGameTest {
             server.runOnServer<RuntimeException> { s ->
                 val player = s.playerList.players.single()
                 val level = player.level()
-                // Seven maps around the player, in the vanilla grid, and some empty maps.
-                val maps = (0 until 7).map { i -> MapItem.create(level, (i % 3 - 1) * 128, (i / 3 - 1) * 128, 0, true, false) }
+                // Seven maps around the player, in the vanilla grid, a bigger one to the west and
+                // some empty maps. Biome previews (as explorer maps) give them something to show.
+                val maps = (0 until 7).map { i -> MapItem.create(level, (i % 3 - 1) * 128, (i / 3 - 1) * 128, 0, true, false) } +
+                    MapItem.create(level, -300, 0, 1, true, false)
+                maps.forEach { MapItem.renderBiomePreviewMap(level, it) }
                 val atlas = ItemStack(ModContent.ATLAS)
                 atlas.set(ModContent.ATLAS_CONTENTS, AtlasContents(maps.map { ItemStackTemplate.fromNonEmptyStack(it) }, 12))
                 player.setItemInHand(InteractionHand.MAIN_HAND, atlas)
@@ -62,9 +65,36 @@ class AtlasClientGameTests : FabricClientGameTest {
                 val carried = player.containerMenu.carried
                 val inside = AtlasItem.contentsOf(player.mainHandItem)
                 check(carried.`is`(Items.FILLED_MAP)) { "a map is on the cursor, not $carried" }
-                check(inside.maps.size == 6) { "6 maps left in the atlas, not ${inside.maps.size}" }
+                check(inside.maps.size == 7) { "7 maps left in the atlas, not ${inside.maps.size}" }
                 val takenCenter = inside.mapInfos.none { it.id == carried.get(DataComponents.MAP_ID) }
                 check(takenCenter) { "the taken map is no longer inside" }
+            }
+
+            // «Ver el mapa»: the maps where they are; dragging moves the view.
+            context.clickScreenButton("gui.vanilla_atlas.mode.list")
+            context.waitTicks(5)
+            context.takeScreenshot("atlas-screen-mosaic")
+            val before = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
+            context.input.setCursorPos(x, y + 40)
+            context.waitTick()
+            context.input.holdMouse(0)
+            context.waitTick() // the game handles mouse movement once a frame
+            context.input.moveCursor(64.0, 0.0)
+            context.waitTick()
+            context.input.releaseMouse(0)
+            context.waitTicks(5)
+            context.takeScreenshot("atlas-screen-mosaic-dragged")
+            val after = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
+            check(after.first < before.first && after.second == before.second) { "dragging right moves the view west: $before -> $after" }
+            context.input.pressKey(GLFW_KEY_ESCAPE)
+
+            // It opens again in the mode used last.
+            context.waitTicks(5)
+            context.input.pressKey { it.keyUse }
+            context.waitForScreen(AtlasScreen::class.java)
+            server.runOnServer<RuntimeException> { s ->
+                val mode = AtlasItem.contentsOf(s.playerList.players.single().mainHandItem).lastMode
+                check(mode == AtlasContents.MODE_MOSAIC) { "remembers the map mode, not $mode" }
             }
             context.input.pressKey(GLFW_KEY_ESCAPE)
         }
