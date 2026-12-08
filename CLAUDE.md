@@ -30,5 +30,9 @@ Talk to the user in Spanish; docs under `docs/` are in Spanish.
   key bindings, for what needs client and server together (creative mode, prediction, screens).
   They open a game window, so `build` does not run them: run them when touching those areas.
 - Before fixing a bug, write the test that reproduces it and see it fail.
+- Since 26.x, mouse buttons and keys are not GLFW codes: use `InputConstants`
+  (`MOUSE_BUTTON_LEFT` is 1, `KEY_ESCAPE` is 41), in the mod and in client tests.
+- `scripts/record-videos.sh` records short videos of each feature into `videos/` (ignored by
+  git), driven by `src/gametest/kotlin/vanillaatlas/gametest/AtlasVideos.kt`.
 - To see the mod load: `:26.3-fabric:runServer` or `:26.3-neoforge:runServer`, look for
   `Vanilla Atlas ... for Minecraft` in the log.

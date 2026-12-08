@@ -1,5 +1,6 @@
 package vanillaatlas
 
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Tooltip
@@ -138,6 +139,9 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     fun mapCellCenter(index: Int): Pair<Int, Int> =
         leftPos + GRID_X + index % COLUMNS * CELL + CELL / 2 to topPos + GRID_Y + index / COLUMNS * CELL + CELL / 2
 
+    /** A point of the screen's layout (as in [AtlasMenu] and the companion), in GUI coordinates; for tests. */
+    fun screenPos(x: Int, y: Int): Pair<Int, Int> = leftPos + x to topPos + y
+
     /** The block at the centre of «ver el mapa»; for tests. */
     val viewCentre: Pair<Double, Double> get() = viewX to viewZ
 
@@ -159,11 +163,14 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     // Input
 
     override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
-        mapAt(event.x(), event.y())?.let { map ->
+        // Left or right takes a map, as either picks up a map from a slot; only left drags.
+        val left = event.button() == InputConstants.MOUSE_BUTTON_LEFT
+        val takes = left || event.button() == InputConstants.MOUSE_BUTTON_RIGHT
+        if (takes) mapAt(event.x(), event.y())?.let { map ->
             clickButton(AtlasMenu.takeMapButton(map.id, toInventory = event.hasShiftDown()))
             return true
         }
-        if (mosaic && mapAtArea(event.x(), event.y())) {
+        if (left && mosaic && mapAtArea(event.x(), event.y())) {
             dragging = true
             return true
         }

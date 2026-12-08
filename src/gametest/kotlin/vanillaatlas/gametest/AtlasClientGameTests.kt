@@ -3,6 +3,8 @@ package vanillaatlas.gametest
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext
 import net.minecraft.core.component.DataComponents
+import java.nio.file.Path
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.item.ItemStack
@@ -18,10 +20,13 @@ import vanillaatlas.ModContent
  * End-to-end tests in a real client and integrated server, driven with keyboard and mouse.
  * For what needs client and server together (prediction, creative mode, screens).
  */
-private const val GLFW_KEY_ESCAPE = 256
-
 class AtlasClientGameTests : FabricClientGameTest {
     override fun runTest(context: ClientGameTestContext) {
+        // scripts/record-videos.sh sets this to record the videos instead of testing.
+        System.getenv("VANILLA_ATLAS_VIDEOS")?.let { dir ->
+            AtlasVideos(context, Path.of(dir)).recordAll()
+            return
+        }
         sneakUseEmptiesTheAtlasInCreative(context)
         theScreenListsTheMapsAndTakesThemOut(context)
     }
@@ -56,7 +61,15 @@ class AtlasClientGameTests : FabricClientGameTest {
                 cx * scale to cy * scale
             }
             context.input.setCursorPos(x, y)
-            context.input.pressMouse(0)
+            context.waitTick()
+            // The middle button (pick block) does not take maps out.
+            context.input.pressMouse(InputConstants.MOUSE_BUTTON_MIDDLE)
+            context.waitTicks(5)
+            server.runOnServer<RuntimeException> { s ->
+                val inside = AtlasItem.contentsOf(s.playerList.players.single().mainHandItem).maps.size
+                check(inside == 8) { "the middle button took nothing: 8 maps inside, not $inside" }
+            }
+            context.input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT)
             context.waitTicks(5)
             context.takeScreenshot("atlas-screen-map-taken")
 
@@ -77,11 +90,11 @@ class AtlasClientGameTests : FabricClientGameTest {
             val before = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
             context.input.setCursorPos(x, y + 40)
             context.waitTick()
-            context.input.holdMouse(0)
+            context.input.holdMouse(InputConstants.MOUSE_BUTTON_LEFT)
             context.waitTick() // the game handles mouse movement once a frame
             context.input.moveCursor(64.0, 0.0)
             context.waitTick()
-            context.input.releaseMouse(0)
+            context.input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT)
             context.waitTicks(5)
             context.takeScreenshot("atlas-screen-mosaic-dragged")
             val after = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
@@ -102,7 +115,8 @@ class AtlasClientGameTests : FabricClientGameTest {
             repeat(4) { context.input.scroll(-1.0); context.waitTick() }
             check(view().first == AtlasScreen.MIN_MOSAIC_MAP_SIZE) { "zoomed out to the minimum: ${view().first}" }
             context.takeScreenshot("atlas-screen-mosaic-zoomed-out")
-            context.input.pressKey(GLFW_KEY_ESCAPE)
+            context.input.pressKey(InputConstants.KEY_ESCAPE)
+            context.waitForScreen(null)
 
             // It opens again in the mode used last.
             context.waitTicks(5)
@@ -112,7 +126,8 @@ class AtlasClientGameTests : FabricClientGameTest {
                 val mode = AtlasItem.contentsOf(s.playerList.players.single().mainHandItem).lastMode
                 check(mode == AtlasContents.MODE_MOSAIC) { "remembers the map mode, not $mode" }
             }
-            context.input.pressKey(GLFW_KEY_ESCAPE)
+            context.input.pressKey(InputConstants.KEY_ESCAPE)
+            context.waitForScreen(null)
         }
     }
 

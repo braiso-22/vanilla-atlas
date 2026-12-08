@@ -31,6 +31,7 @@ downloads it if missing).
 ./gradlew :26.3-fabric:test              # unit tests (Fabric only)
 ./gradlew :26.3-fabric:runGameTest       # end-to-end game tests in a server (Fabric only)
 ./gradlew :26.3-fabric:runClientGameTest # end-to-end in a real client; opens a window
+./scripts/record-videos.sh                # videos of each feature into videos/; needs ffmpeg
 ./gradlew :26.3-fabric:runClient         # play in dev (also :26.3-neoforge:runClient, ...)
 ./gradlew buildAndCollect                # jars into build/libs/<mod version>/
 ./gradlew "Set active project to 26.3-neoforge"   # switch the code the IDE sees

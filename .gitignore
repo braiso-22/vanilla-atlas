@@ -8,3 +8,6 @@ out/
 .fabric/
 .kotlin/
 logs/
+
+# Recorded by scripts/record-videos.sh
+videos/
