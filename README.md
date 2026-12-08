@@ -12,3 +12,8 @@ have to craft maps and explore to chart your world.
 ## Planned
 
 - Loaders: Fabric and NeoForge (MultiLoader-Template + Stonecutter).
+
+## Docs
+
+- [Idea and design notes](docs/idea.md) (in Spanish): the original idea, loader options
+  and how to present the mod on the web.
