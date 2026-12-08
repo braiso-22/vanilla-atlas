@@ -10,15 +10,22 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.ClickAction
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemStackTemplate
+import net.minecraft.world.item.ItemUseAnimation
 import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.item.MapItem
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
+import net.minecraft.world.level.Level
+import net.minecraft.util.Prediction
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import java.util.function.Consumer
 
 /**
@@ -48,6 +55,13 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             MapSelection.Candidate(id, data.centerX, data.centerZ, data.scale.toInt())
         }
         val shown = atlas.get(DataComponents.MAP_ID)
+
+        // No map of any scale covers this spot: spend an empty map on it, as vanilla would.
+        if (holder is Player && contents.emptyMaps > 0 && candidates.none { it.covers(holder.x, holder.z) }) {
+            createMap(atlas, contents, level, holder)
+            return
+        }
+
         val next = MapSelection.select(candidates, holder.x, holder.z, contents.defaultScale, shown)
         if (next == shown) return
 
@@ -57,6 +71,63 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             atlas.set(DataComponents.MAP_ID, next)
             if (shown != null) playPageTurnSound(level, holder)
         }
+    }
+
+    /**
+     * Turns one of the atlas's empty maps into a map of where [player] stands: scale 0, on the
+     * vanilla grid, like using an empty map by hand. In creative it costs nothing, as in vanilla.
+     */
+    private fun createMap(atlas: ItemStack, contents: AtlasContents, level: ServerLevel, player: Player) {
+        val map = MapItem.create(level, player.blockX, player.blockZ, 0, true, false)
+        val emptyMapsLeft = if (player.hasInfiniteMaterials()) contents.emptyMaps else contents.emptyMaps - 1
+        atlas.set(
+            ModContent.ATLAS_CONTENTS,
+            contents.copy(maps = contents.maps + ItemStackTemplate.fromNonEmptyStack(map), emptyMaps = emptyMapsLeft),
+        )
+        atlas.set(DataComponents.MAP_ID, map.get(DataComponents.MAP_ID))
+
+        // Page turn, then the sound of drawing the new map.
+        playPageTurnSound(level, player)
+        DelayedTasks.schedule(level, WRITE_SOUND_DELAY_TICKS) {
+            level.playSound(null, player.x, player.y, player.z, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.6f, 1.0f)
+        }
+    }
+
+    // Sneak + use empties the atlas, map by map while held, like a bundle.
+
+    override fun use(level: Level, player: Player, hand: InteractionHand): InteractionResult {
+        val atlas = player.getItemInHand(hand)
+        if (player.isSecondaryUseActive && !contentsOf(atlas).isEmpty) {
+            player.startUsingItem(hand)
+            return InteractionResult.SUCCESS
+        }
+        return super.use(level, player, hand)
+    }
+
+    override fun onUseTick(level: Level, livingEntity: LivingEntity, itemStack: ItemStack, ticksRemaining: Int) {
+        if (level !is ServerLevel || livingEntity !is Player) return
+        val useDuration = getUseDuration(itemStack, livingEntity)
+        val isFirstTick = ticksRemaining == useDuration
+        if (isFirstTick || ticksRemaining < useDuration - 10 && ticksRemaining % 2 == 0) {
+            dropOne(level, livingEntity, itemStack)
+        }
+    }
+
+    override fun getUseDuration(itemStack: ItemStack, entity: LivingEntity): Int = 200
+
+    override fun getUseAnimation(itemStack: ItemStack): ItemUseAnimation = ItemUseAnimation.BUNDLE
+
+    /** Drops the last map put in; once only empty maps are left, all of them at once. */
+    private fun dropOne(level: ServerLevel, player: Player, atlas: ItemStack) {
+        val contents = contentsOf(atlas)
+        val (dropped, rest) = when {
+            contents.maps.isNotEmpty() -> contents.maps.last().create() to contents.copy(maps = contents.maps.dropLast(1))
+            contents.emptyMaps > 0 -> ItemStack(net.minecraft.world.item.Items.MAP, contents.emptyMaps) to contents.copy(emptyMaps = 0)
+            else -> return
+        }
+        atlas.set(ModContent.ATLAS_CONTENTS, rest)
+        player.drop(dropped, true, Prediction.SERVER_ONLY)
+        level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 0.8f, 0.8f + level.random.nextFloat() * 0.4f)
     }
 
     /** Carried map, clicked on the atlas in a slot. */
@@ -122,6 +193,8 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
     }
 
     companion object {
+        private const val WRITE_SOUND_DELAY_TICKS = 8
+
         fun contentsOf(stack: ItemStack): AtlasContents = stack.getOrDefault(ModContent.ATLAS_CONTENTS, AtlasContents.EMPTY)
 
         private fun isMap(stack: ItemStack) =

@@ -17,6 +17,8 @@
 - 2026-12-08: los mapas se sacan **desde la interfaz**, no arrastrando fuera del atlas.
 - 2026-12-08: **mayúsculas + clic derecho** con el atlas en la mano **tira al suelo todos
   sus mapas**, dibujados y vacíos, como vaciar un bundle.
+- 2026-12-08: salen **como en el bundle**: mientras mantienes pulsado, de uno en uno y rápido;
+  se puede soltar a medias.
 
 ### Interfaz
 

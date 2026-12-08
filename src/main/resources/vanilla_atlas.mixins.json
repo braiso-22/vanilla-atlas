@@ -2,7 +2,9 @@
   "required": true,
   "package": "vanillaatlas.mixin",
   "compatibilityLevel": "${java}",
-  "mixins": [],
+  "mixins": [
+    "ItemFrameMixin"
+  ],
   "client": [],
   "injectors": {
     "defaultRequire": 1

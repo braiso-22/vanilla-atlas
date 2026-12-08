@@ -7,7 +7,9 @@ import net.minecraft.world.item.CreativeModeTabs
 import net.minecraft.world.item.ItemStack
 import net.neoforged.fml.common.Mod
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent
+import net.neoforged.neoforge.event.tick.ServerTickEvent
 import net.neoforged.neoforge.registries.RegisterEvent
+import thedarkcolour.kotlinforforge.neoforge.forge.FORGE_BUS
 import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
 
 @Mod(VanillaAtlas.MOD_ID)
@@ -25,6 +27,8 @@ object VanillaAtlasNeoForge {
                 }
             }
         }
+
+        FORGE_BUS.addListener<ServerTickEvent.Post> { event -> DelayedTasks.tick(event.server) }
 
         MOD_BUS.addListener<BuildCreativeModeTabContentsEvent> { event ->
             if (event.tabKey == CreativeModeTabs.TOOLS_AND_UTILITIES) {

@@ -1,9 +1,15 @@
 package vanillaatlas.gametest
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
 import net.minecraft.gametest.framework.GameTestHelper
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EquipmentSlot
+import net.minecraft.world.entity.decoration.ItemFrame
+import net.minecraft.world.entity.item.ItemEntity
+import net.minecraft.world.level.GameType
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
@@ -25,8 +31,18 @@ class AtlasGameTests {
     private fun mapAt(helper: GameTestHelper, x: Int, z: Int): ItemStack =
         MapItem.create(helper.level, x, z, 0, true, false)
 
-    private fun atlasWith(vararg maps: ItemStack): ItemStack = ItemStack(ModContent.ATLAS).apply {
-        set(ModContent.ATLAS_CONTENTS, AtlasContents(maps.map { ItemStackTemplate.fromNonEmptyStack(it) }, 0))
+    private fun atlasWith(vararg maps: ItemStack, emptyMaps: Int = 0): ItemStack = ItemStack(ModContent.ATLAS).apply {
+        set(ModContent.ATLAS_CONTENTS, AtlasContents(maps.map { ItemStackTemplate.fromNonEmptyStack(it) }, emptyMaps))
+    }
+
+    /** A survival player holding [atlas] in the off-hand at (x, z), ticked once. */
+    private fun holdAt(helper: GameTestHelper, atlas: ItemStack, x: Int, z: Int, gameType: GameType = GameType.SURVIVAL): ServerPlayer {
+        val player = mockPlayer(helper)
+        player.setGameMode(gameType)
+        player.setItemSlot(EquipmentSlot.OFFHAND, atlas)
+        player.teleportTo(x + 0.5, 100.0, z + 0.5)
+        atlas.inventoryTick(helper.level, player, EquipmentSlot.OFFHAND)
+        return player
     }
 
     private fun ItemStack.mapId(): MapId? = get(DataComponents.MAP_ID)
@@ -117,6 +133,107 @@ class AtlasGameTests {
 
         helper.assertEquals(AtlasItem.contentsOf(atlas).maps.size, 1, "maps inside")
         helper.assertTrue(player.inventory.getItem(9).isEmpty, "the map left its slot")
+        helper.succeed()
+    }
+
+    // Step 3: empty maps (docs/requisitos/mapas-vacios.md)
+
+    @GameTest
+    fun spendsAnEmptyMapWhereThereIsNoMap(helper: GameTestHelper) {
+        val atlas = atlasWith(emptyMaps = 2)
+        val player = holdAt(helper, atlas, 50_000, 50_000)
+
+        val contents = AtlasItem.contentsOf(atlas)
+        helper.assertEquals(contents.emptyMaps, 1, "empty maps left")
+        helper.assertEquals(contents.maps.size, 1, "maps created")
+        helper.assertEquals(atlas.mapId(), contents.maps.single().get(DataComponents.MAP_ID), "map shown")
+        val data = helper.level.getMapData(atlas.mapId()!!)!!
+        helper.assertEquals(data.scale.toInt(), 0, "scale of the new map")
+        val vanilla = MapItem.create(helper.level, 50_000, 50_000, 0, true, false)
+        val vanillaData = helper.level.getMapData(vanilla.mapId()!!)!!
+        helper.assertTrue(data.centerX == vanillaData.centerX && data.centerZ == vanillaData.centerZ, "on the vanilla grid")
+
+        // Standing on the new map, nothing else is spent.
+        atlas.inventoryTick(helper.level, player, EquipmentSlot.OFFHAND)
+        helper.assertEquals(AtlasItem.contentsOf(atlas).emptyMaps, 1, "empty maps left after another tick")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun aBiggerMapAlreadyCountsAsAMap(helper: GameTestHelper) {
+        val big = MapItem.create(helper.level, 60_000, 60_000, 2, true, false)
+        val atlas = atlasWith(big, emptyMaps = 3)
+        holdAt(helper, atlas, 60_000, 60_000)
+        helper.assertEquals(AtlasItem.contentsOf(atlas).emptyMaps, 3, "empty maps left")
+        helper.assertEquals(atlas.mapId(), big.mapId(), "map shown")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun doesNotSpendEmptyMapsInCreative(helper: GameTestHelper) {
+        val atlas = atlasWith(emptyMaps = 1)
+        holdAt(helper, atlas, 70_000, 70_000, GameType.CREATIVE)
+        val contents = AtlasItem.contentsOf(atlas)
+        helper.assertEquals(contents.emptyMaps, 1, "empty maps left")
+        helper.assertEquals(contents.maps.size, 1, "maps created")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun doesNotSpendEmptyMapsFromTheInventory(helper: GameTestHelper) {
+        val player = mockPlayer(helper)
+        val atlas = atlasWith(emptyMaps = 1)
+        player.teleportTo(80_000.5, 100.0, 80_000.5)
+        atlas.inventoryTick(helper.level, player, null)
+        helper.assertEquals(AtlasItem.contentsOf(atlas).emptyMaps, 1, "empty maps left")
+        helper.succeed()
+    }
+
+    // Step 4: sneak + use empties it (docs/requisitos/gestion-de-mapas.md)
+
+    @GameTest
+    fun sneakAndUseDropsEverything(helper: GameTestHelper) {
+        val player = mockPlayer(helper)
+        val pos = helper.absolutePos(BlockPos(1, 1, 1))
+        player.teleportTo(pos.x + 0.5, pos.y.toDouble(), pos.z + 0.5)
+        val atlas = atlasWith(mapAt(helper, 90_000, 90_000), mapAt(helper, 90_200, 90_000), emptyMaps = 10)
+        player.setItemInHand(InteractionHand.MAIN_HAND, atlas)
+        player.setShiftKeyDown(true)
+
+        atlas.use(helper.level, player, InteractionHand.MAIN_HAND)
+        helper.assertTrue(player.isUsingItem, "the player is emptying the atlas")
+        // Hold it, as vanilla ticks a held use.
+        val duration = atlas.getUseDuration(player)
+        for (remaining in duration downTo duration - 20) atlas.item.onUseTick(helper.level, player, atlas, remaining)
+
+        helper.assertTrue(AtlasItem.contentsOf(atlas).isEmpty, "the atlas is empty")
+        val dropped = helper.level.getEntitiesOfClass(ItemEntity::class.java, player.boundingBox.inflate(4.0)).map { it.item }
+        helper.assertEquals(dropped.count { it.`is`(Items.FILLED_MAP) }, 2, "filled maps dropped")
+        helper.assertEquals(dropped.filter { it.`is`(Items.MAP) }.sumOf { it.count }, 10, "empty maps dropped")
+        helper.succeed()
+    }
+
+    @GameTest
+    fun useWithoutSneakingDoesNotEmptyIt(helper: GameTestHelper) {
+        val player = mockPlayer(helper)
+        val atlas = atlasWith(emptyMaps = 10)
+        player.setItemInHand(InteractionHand.MAIN_HAND, atlas)
+        atlas.use(helper.level, player, InteractionHand.MAIN_HAND)
+        helper.assertTrue(!player.isUsingItem, "not emptying")
+        helper.assertEquals(AtlasItem.contentsOf(atlas).emptyMaps, 10, "empty maps inside")
+        helper.succeed()
+    }
+
+    // In a frame it is an atlas, not the map it showed (docs/requisitos/aspecto-en-mano.md)
+
+    @GameTest
+    fun inAFrameItIsNotAMap(helper: GameTestHelper) {
+        val atlas = atlasWith(mapAt(helper, 95_000, 95_000))
+        atlas.set(DataComponents.MAP_ID, AtlasItem.contentsOf(atlas).maps.single().get(DataComponents.MAP_ID))
+        val frame = ItemFrame(helper.level, helper.absolutePos(BlockPos(1, 2, 1)), Direction.NORTH)
+        frame.setItem(atlas)
+        helper.assertEquals(frame.getFramedMapId(frame.item), null, "framed map id")
+        helper.assertTrue(!frame.hasFramedMap(), "the frame does not hold a map")
         helper.succeed()
     }
 }

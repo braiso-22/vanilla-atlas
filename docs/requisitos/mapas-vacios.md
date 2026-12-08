@@ -16,6 +16,10 @@
 - 2026-12-08: mientras exploras solo se actualiza **el mapa que muestra el atlas**, igual que
   un mapa en la mano en vanilla. Los demás mapas guardados no se dibujan aunque cubran la zona.
 
+- 2026-12-08: solo se gasta un vacío si **ningún mapa guardado cubre la posición, de ninguna
+  escala**: un mapa grande ya cuenta como «zona con mapa».
+- 2026-12-08: en **creativo no se gastan**, como en vanilla (pero hace falta tener alguno dentro).
+
 ## Abierto
 
 - Nada por ahora.
