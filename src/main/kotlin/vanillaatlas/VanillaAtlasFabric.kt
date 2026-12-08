@@ -2,10 +2,20 @@ package vanillaatlas
 
 //? if fabric {
 import net.fabricmc.api.ModInitializer
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents
+import net.minecraft.core.Registry
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.world.item.CreativeModeTabs
 
 object VanillaAtlasFabric : ModInitializer {
     override fun onInitialize() {
         VanillaAtlas.init()
+        ModContent.registerDataComponents { id, type -> Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, type) }
+        ModContent.registerItems { key, item -> Registry.register(BuiltInRegistries.ITEM, key, item) }
+
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register { output ->
+            output.insertAfter(ModContent.CREATIVE_TAB_ANCHOR, ModContent.ATLAS)
+        }
     }
 }
 //?}

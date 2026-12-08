@@ -1,12 +1,39 @@
 package vanillaatlas
 
 //? if neoforge {
-/*import net.neoforged.fml.common.Mod
+/*import net.minecraft.core.registries.Registries
+import net.minecraft.world.item.CreativeModeTab
+import net.minecraft.world.item.CreativeModeTabs
+import net.minecraft.world.item.ItemStack
+import net.neoforged.fml.common.Mod
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent
+import net.neoforged.neoforge.registries.RegisterEvent
+import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
 
 @Mod(VanillaAtlas.MOD_ID)
 object VanillaAtlasNeoForge {
     init {
         VanillaAtlas.init()
+
+        MOD_BUS.addListener<RegisterEvent> { event ->
+            when (event.registryKey) {
+                Registries.DATA_COMPONENT_TYPE -> ModContent.registerDataComponents { id, type ->
+                    event.register(Registries.DATA_COMPONENT_TYPE, id) { type }
+                }
+                Registries.ITEM -> ModContent.registerItems { key, item ->
+                    event.register(Registries.ITEM, key.identifier()) { item }
+                }
+            }
+        }
+
+        MOD_BUS.addListener<BuildCreativeModeTabContentsEvent> { event ->
+            if (event.tabKey == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+                event.insertAfter(
+                    ItemStack(ModContent.CREATIVE_TAB_ANCHOR), ModContent.atlasStack(),
+                    CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS,
+                )
+            }
+        }
     }
 }
 *///?}

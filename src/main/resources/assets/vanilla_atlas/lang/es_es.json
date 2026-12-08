@@ -1,0 +1,5 @@
+{
+  "item.vanilla_atlas.atlas": "Atlas",
+  "item.vanilla_atlas.atlas.maps": "Mapas: %s",
+  "item.vanilla_atlas.atlas.empty_maps": "Mapas vacíos: %s/%s"
+}

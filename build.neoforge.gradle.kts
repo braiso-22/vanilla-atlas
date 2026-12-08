@@ -81,6 +81,16 @@ tasks {
         exclude("fabric.mod.json", "*.ct")
     }
 
+    // Lets the dev server read console commands, as Loom does on Fabric
+    named<JavaExec>("runServer") {
+        standardInput = System.`in`
+    }
+
+    // The unit tests only run on Fabric (fabric-loader-junit): here src/test compiles to nothing
+    test {
+        failOnNoDiscoveredTests = false
+    }
+
     named("createMinecraftArtifacts") {
         dependsOn("stonecutterGenerate")
         usesService(StonecutterTaskMutexService.create(gradle, name))

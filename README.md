@@ -28,6 +28,7 @@ downloads it if missing).
 
 ```sh
 ./gradlew build                          # every version and loader
+./gradlew :26.3-fabric:test              # unit tests (Fabric only)
 ./gradlew :26.3-fabric:runClient         # play in dev (also :26.3-neoforge:runClient, ...)
 ./gradlew buildAndCollect                # jars into build/libs/<mod version>/
 ./gradlew "Set active project to 26.3-neoforge"   # switch the code the IDE sees

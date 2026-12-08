@@ -51,6 +51,10 @@
 - 2026-12-08: en «ver el mapa» se dibuja **lo mismo que en un mapa de vanilla** (tu flecha,
   otros jugadores, estandartes y marcas) y nada más.
 
+- 2026-12-08: también vale al revés, coger el atlas
+  y hacer clic sobre un mapa. Y una **copia de un mapa que ya está dentro** se rechaza
+  (suena el fallo del bundle): comparten el mismo dibujo, así que guardarla no aporta nada.
+
 ## Abierto
 
 - Nada por ahora.

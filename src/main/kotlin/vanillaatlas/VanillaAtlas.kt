@@ -1,5 +1,6 @@
 package vanillaatlas
 
+import net.minecraft.resources.Identifier
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 
@@ -10,6 +11,8 @@ object VanillaAtlas {
     val MINECRAFT = /*$ minecraft*/ "26.3"
 
     val LOGGER: Logger = LoggerFactory.getLogger(MOD_ID)
+
+    fun id(path: String): Identifier = Identifier.fromNamespaceAndPath(MOD_ID, path)
 
     fun init() {
         LOGGER.info("Vanilla Atlas {} for Minecraft {}", VERSION, MINECRAFT)
