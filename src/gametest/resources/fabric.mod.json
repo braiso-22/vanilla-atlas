@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "vanilla_atlas_gametest",
+  "version": "1.0.0",
+  "name": "Vanilla Atlas game tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "vanillaatlas.gametest.AtlasGameTests"
+    ]
+  },
+  "depends": {
+    "vanilla_atlas": "*"
+  }
+}

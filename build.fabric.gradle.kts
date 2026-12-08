@@ -52,6 +52,18 @@ loom {
     }
 }
 
+// End-to-end tests: game tests run in a real dedicated server (src/gametest, not shipped).
+// Run with `./gradlew :26.3-fabric:runGameTest`; `check` and `build` run them too.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "vanilla_atlas_gametest"
+        enableGameTests = true
+        enableClientGameTests = false
+        eula = true
+    }
+}
+
 java {
     withSourcesJar()
     targetCompatibility = requiredJava
@@ -69,6 +81,11 @@ kotlin {
 tasks {
     test {
         useJUnitPlatform()
+    }
+
+    // `build` also runs the game tests
+    check {
+        dependsOn("runGameTest")
     }
 
     processResources {

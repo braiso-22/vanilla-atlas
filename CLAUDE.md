@@ -20,6 +20,10 @@ Talk to the user in Spanish; docs under `docs/` are in Spanish.
 - Mod code in Kotlin; `@Mixin` classes in Java (`vanillaatlas.mixin`), only forwarding to Kotlin.
 - The Kotlin plugin version must not be newer than the Kotlin bundled with Kotlin for Forge.
 - Versions of Minecraft, loaders and dependencies: `stonecutter.properties.toml`.
-- Check a change with `./gradlew build` (also runs the unit tests in `src/test`, Fabric only:
-  fabric-loader-junit loads Minecraft; use JUnit assertions, not kotlin.test); to see the mod load, `:26.3-fabric:runServer`
-  or `:26.3-neoforge:runServer` and look for `Vanilla Atlas ... for Minecraft` in the log.
+- Check a change with `./gradlew build`. On Fabric it also runs:
+  - unit tests in `src/test` (fabric-loader-junit loads Minecraft; use JUnit assertions, not
+    kotlin.test). For pure logic.
+  - game tests in `src/gametest` (`:26.3-fabric:runGameTest`): end-to-end in a real server with
+    a mock player; simulate clicks through `inventoryMenu.clicked`. Every new behaviour gets one.
+- To see the mod load: `:26.3-fabric:runServer` or `:26.3-neoforge:runServer`, look for
+  `Vanilla Atlas ... for Minecraft` in the log.
