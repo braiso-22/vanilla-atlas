@@ -1,0 +1,22 @@
+license = "MIT"
+
+modLoader = "kotlinforforge"
+loaderVersion = "[${kff},)"
+
+[[mods]]
+modId = "${id}"
+displayName = "${name}"
+version = "${version}"
+description = "A vanilla-feeling map folder: carry it in your off-hand and it always shows the map closest to you."
+displayURL = "https://github.com/braiso-22/vanilla-atlas"
+issueTrackerUrl = "https://github.com/braiso-22/vanilla-atlas/issues"
+
+[[mixins]]
+config = "vanilla_atlas.mixins.json"
+
+[[dependencies.${id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft}"
+ordering = "NONE"
+side = "BOTH"

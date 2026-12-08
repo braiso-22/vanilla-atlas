@@ -31,7 +31,6 @@ en la **mano izquierda** (offhand).
 - ¿Cómo se sacan o reordenan mapas de la carpeta? ¿Una GUI tipo bundle o shulker?
 - ¿Qué pasa en otras dimensiones (Nether, End)?
 - Receta: ¿cuero + mapa? ¿libro + mapa?
-- Versión de Minecraft: ¿cuál, y cuántas a la vez?
 - ¿Se puede combinar con la mesa de cartografía (clonar la carpeta, bloquearla…)?
 
 ## Loaders: Fabric y NeoForge a la vez
@@ -53,7 +52,45 @@ Investigado el 2026-12-08. Opciones para publicar el mismo mod en varios loaders
 **Inclinación:** MultiLoader-Template + Stonecutter. El mod es pequeño (un objeto, su render
 en la mano izquierda y lógica de mapas), así que la parte específica de cada loader será
 mínima y no compensa añadir la dependencia de Architectury API. Si las diferencias entre
-loaders molestan, Architectury es la alternativa.
+loaders molestan, Architectury es la alternativa. (Al final se usó la plantilla multiloader
+de Stonecutter: ver «Estructura del proyecto».)
+
+## Lenguaje: Kotlin
+
+Decidido el 2026-12-08: el mod se escribe en **Kotlin** (y los scripts de Gradle en Kotlin DSL).
+
+- **Runtime de Kotlin:** el mod depende de
+  [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) en Fabric y de
+  [Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) en NeoForge. Es una dependencia
+  más para el jugador (lo que se quería evitar al descartar Architectury API), pero son mods
+  muy extendidos y la alternativa (meter la stdlib de Kotlin dentro del jar) da conflictos
+  entre mods.
+- **Mixins en Java:** Mixin no soporta bien clases escritas en Kotlin, así que las clases
+  `@Mixin` serán Java mínimo que solo llama a código Kotlin. Todo lo demás, Kotlin.
+- **Versión de Kotlin:** el compilador no puede ser más nuevo que el Kotlin que trae
+  Kotlin for Forge (2.4.21 con la 6.5.0); Fabric Language Kotlin trae uno más nuevo y no molesta.
+
+## Versión de Minecraft
+
+Decidido el 2026-12-08: **26.3** en los dos loaders y **26.4** en cuanto se pueda.
+
+Estado el 2026-12-08, comprobado en los Maven oficiales y arrancando un servidor de cada uno:
+
+| Versión | Fabric | NeoForge |
+|---|---|---|
+| 26.3 | Sí | Sí (`26.3.0.119`) |
+| 26.4 | Sí (Fabric API `0.169.2+26.4`) | **No:** NeoForge solo tiene `26.4.0.0-beta` y Kotlin for Forge `6.5.0` se niega a cargar en 26.4 |
+
+El nodo `26.4-neoforge` está desactivado en `settings.gradle.kts` (sus propiedades ya están
+puestas): se activa cuando salga un Kotlin for Forge para 26.4.
+
+## Estructura del proyecto
+
+Se usa la [plantilla multiloader de Stonecutter](https://codeberg.org/stonecutter/template-multiloader)
+en lugar de la estructura `common`/`fabric`/`neoforge` de MultiLoader-Template: un solo `src/`
+para todo, un script de Gradle por loader (`build.fabric.gradle.kts`, `build.neoforge.gradle.kts`)
+y el código propio de cada loader entre comentarios de Stonecutter (`//? if fabric {`).
+Para un mod tan pequeño es más simple, y es la plantilla que mantienen los autores de Stonecutter.
 
 ## Presentación en la web
 

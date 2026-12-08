@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "id": "${id}",
+  "version": "${version}",
+  "name": "${name}",
+  "description": "A vanilla-feeling map folder: carry it in your off-hand and it always shows the map closest to you.",
+  "authors": [],
+  "license": "MIT",
+  "contact": {
+    "sources": "https://github.com/braiso-22/vanilla-atlas"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      {
+        "adapter": "kotlin",
+        "value": "vanillaatlas.VanillaAtlasFabric"
+      }
+    ]
+  },
+  "mixins": [
+    "vanilla_atlas.mixins.json"
+  ],
+  "accessWidener": "vanilla_atlas.ct",
+  "depends": {
+    "fabricloader": ">=${loader}",
+    "fabric-language-kotlin": ">=${flk}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft}"
+  }
+}
