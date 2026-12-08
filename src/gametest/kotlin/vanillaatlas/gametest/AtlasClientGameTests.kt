@@ -86,6 +86,22 @@ class AtlasClientGameTests : FabricClientGameTest {
             context.takeScreenshot("atlas-screen-mosaic-dragged")
             val after = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
             check(after.first < before.first && after.second == before.second) { "dragging right moves the view west: $before -> $after" }
+
+            // The mouse wheel zooms, keeping the block under the mouse in place.
+            fun view() = context.computeOnClient<Triple<Int, Double, Double>, RuntimeException> {
+                val screen = it.gui.screen() as AtlasScreen
+                Triple(screen.zoom, screen.viewCentre.first, screen.viewCentre.second)
+            }
+            val (zoomBefore, xBefore, zBefore) = view()
+            context.input.scroll(1.0)
+            context.waitTick()
+            val (zoomIn, xIn, zIn) = view()
+            check(zoomIn == zoomBefore * 2) { "zoomed in: $zoomBefore -> $zoomIn" }
+            check(xIn != xBefore || zIn != zBefore) { "zoomed towards the mouse, not the centre" }
+            context.takeScreenshot("atlas-screen-mosaic-zoomed-in")
+            repeat(4) { context.input.scroll(-1.0); context.waitTick() }
+            check(view().first == AtlasScreen.MIN_MOSAIC_MAP_SIZE) { "zoomed out to the minimum: ${view().first}" }
+            context.takeScreenshot("atlas-screen-mosaic-zoomed-out")
             context.input.pressKey(GLFW_KEY_ESCAPE)
 
             // It opens again in the mode used last.

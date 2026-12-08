@@ -39,6 +39,8 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     private var viewX = 0.0
     private var viewZ = 0.0
     private var dragging = false
+    /** How big a map of the chosen scale is drawn: the zoom, changed with the mouse wheel. */
+    private var mosaicMapSize = DEFAULT_MOSAIC_MAP_SIZE
 
     private val mosaic get() = menu.contents.lastMode == AtlasContents.MODE_MOSAIC
 
@@ -139,6 +141,9 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     /** The block at the centre of «ver el mapa»; for tests. */
     val viewCentre: Pair<Double, Double> get() = viewX to viewZ
 
+    /** The size of a map in «ver el mapa», in GUI pixels; for tests. */
+    val zoom: Int get() = mosaicMapSize
+
     private fun maxScrollRow(count: Int) = maxOf(0, (count + COLUMNS - 1) / COLUMNS - ROWS)
 
     /** The map under the mouse in «ver los mapas», if any. */
@@ -184,6 +189,10 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     }
 
     override fun mouseScrolled(x: Double, y: Double, scrollX: Double, scrollY: Double): Boolean {
+        if (mosaic && mapAtArea(x, y) && scrollY != 0.0) {
+            zoomAt(x, y, zoomIn = scrollY > 0)
+            return true
+        }
         if (!mosaic && mapAtArea(x, y)) {
             scrollRow = (scrollRow - scrollY.toInt()).coerceIn(0, maxScrollRow(shownMaps().size))
             return true
@@ -243,8 +252,21 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         if (mosaic) extractMosaic(graphics) else extractGrid(graphics, mouseX, mouseY)
     }
 
-    /** A map of the chosen scale is drawn this big in «ver el mapa». */
-    private fun pixelsPerBlock(): Double = MOSAIC_MAP_SIZE.toDouble() / (128 shl menu.contents.defaultScale)
+    /** A map of the chosen scale is drawn [mosaicMapSize] big in «ver el mapa». */
+    private fun pixelsPerBlock(): Double = mosaicMapSize.toDouble() / (128 shl menu.contents.defaultScale)
+
+    /** Doubles or halves the zoom, keeping the block under the mouse where it is. */
+    private fun zoomAt(mouseX: Double, mouseY: Double, zoomIn: Boolean) {
+        val size = (if (zoomIn) mosaicMapSize * 2 else mosaicMapSize / 2).coerceIn(MIN_MOSAIC_MAP_SIZE, MAX_MOSAIC_MAP_SIZE)
+        if (size == mosaicMapSize) return
+        val fromCentreX = mouseX - (leftPos + GRID_X + MOSAIC_WIDTH / 2.0)
+        val fromCentreY = mouseY - (topPos + GRID_Y + ROWS * CELL / 2.0)
+        val blockX = viewX + fromCentreX / pixelsPerBlock()
+        val blockZ = viewZ + fromCentreY / pixelsPerBlock()
+        mosaicMapSize = size
+        viewX = blockX - fromCentreX / pixelsPerBlock()
+        viewZ = blockZ - fromCentreY / pixelsPerBlock()
+    }
 
     private fun extractMosaic(graphics: GuiGraphicsExtractor) {
         val x0 = leftPos + GRID_X
@@ -381,7 +403,9 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         const val SCALE_BUTTON_WIDTH = 26
         const val MODE_BUTTON_WIDTH = 46
         const val MOSAIC_WIDTH = SCROLLBAR_X + 12 - GRID_X
-        const val MOSAIC_MAP_SIZE = 64
+        const val DEFAULT_MOSAIC_MAP_SIZE = 64
+        const val MIN_MOSAIC_MAP_SIZE = 16
+        const val MAX_MOSAIC_MAP_SIZE = 256
 
         private const val LABEL = 0xFF404040.toInt()
         private const val BLACK = 0xFF000000.toInt()

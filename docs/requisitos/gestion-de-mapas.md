@@ -77,8 +77,10 @@
 
 - 2026-12-08: un **botón arriba** cambia entre «Mapas» (la lista) y «Mapa» (el mosaico); el
   atlas recuerda el último.
-- 2026-12-08: el mosaico **se mueve arrastrando** con el ratón; no hay zoom: cada mapa de la
-  escala elegida mide 64 píxeles de interfaz.
+- 2026-12-08: el mosaico **se mueve arrastrando** con el ratón.
+- 2026-12-08: la **rueda del ratón hace zoom** hacia el punto bajo el cursor: cada paso dobla
+  o divide a la mitad el tamaño de un mapa de la escala elegida, de 16 a 256 píxeles de
+  interfaz; empieza en 64 cada vez que abres el atlas.
 - 2026-12-08: el mosaico **empieza centrado en el jugador** (o en los mapas, si ves otra
   dimensión).
 - 2026-12-08: los mapas de la escala elegida van **sobre pergamino y tapan** a los de otras
