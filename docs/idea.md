@@ -24,14 +24,10 @@ en la **mano izquierda** (offhand).
   Nada de minimapa flotante ni waypoints mágicos: sigue haciendo falta fabricar
   mapas y explorar para tener el mundo cartografiado.
 
-## Preguntas abiertas
+## Requisitos
 
-- ¿Qué escala usan los mapas que crea la carpeta? ¿Fija, o la del primer mapa que metas?
-- ¿Cómo se ve en la mano izquierda? ¿Como un mapa normal en offhand, o algo propio?
-- ¿Cómo se sacan o reordenan mapas de la carpeta? ¿Una GUI tipo bundle o shulker?
-- ¿Qué pasa en otras dimensiones (Nether, End)?
-- Receta: ¿cuero + mapa? ¿libro + mapa?
-- ¿Se puede combinar con la mesa de cartografía (clonar la carpeta, bloquearla…)?
+Los requisitos decididos y las preguntas abiertas están en [requisitos/](requisitos/README.md),
+un archivo por tema.
 
 ## Loaders: Fabric y NeoForge a la vez
 
