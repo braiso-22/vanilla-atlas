@@ -202,9 +202,13 @@ class AtlasGameTests {
 
         atlas.use(helper.level, player, InteractionHand.MAIN_HAND)
         helper.assertTrue(player.isUsingItem, "the player is emptying the atlas")
-        // Hold it, as vanilla ticks a held use.
+        // Hold it for a second: each tick, like the game, the use ticks and the held atlas ticks.
+        // Nothing covers this spot, so a ticking atlas would also try to spend its empty maps.
         val duration = atlas.getUseDuration(player)
-        for (remaining in duration downTo duration - 20) atlas.item.onUseTick(helper.level, player, atlas, remaining)
+        for (remaining in duration downTo duration - 20) {
+            atlas.item.onUseTick(helper.level, player, atlas, remaining)
+            atlas.inventoryTick(helper.level, player, EquipmentSlot.MAINHAND)
+        }
 
         helper.assertTrue(AtlasItem.contentsOf(atlas).isEmpty, "the atlas is empty")
         val dropped = helper.level.getEntitiesOfClass(ItemEntity::class.java, player.boundingBox.inflate(4.0)).map { it.item }

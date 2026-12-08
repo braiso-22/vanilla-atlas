@@ -52,14 +52,16 @@ loom {
     }
 }
 
-// End-to-end tests: game tests run in a real dedicated server (src/gametest, not shipped).
-// Run with `./gradlew :26.3-fabric:runGameTest`; `check` and `build` run them too.
+// End-to-end tests (src/gametest, not shipped):
+// - game tests in a real dedicated server: `:26.3-fabric:runGameTest`, also run by `check`/`build`;
+// - client game tests in a real client with keyboard and mouse: `:26.3-fabric:runClientGameTest`.
+//   They open a game window, so `build` does not run them.
 fabricApi {
     configureTests {
         createSourceSet = true
         modId = "vanilla_atlas_gametest"
         enableGameTests = true
-        enableClientGameTests = false
+        enableClientGameTests = true
         eula = true
     }
 }

@@ -39,7 +39,10 @@ import java.util.function.Consumer
 class AtlasItem(properties: Properties) : MapItem(properties) {
 
     override fun inventoryTick(itemStack: ItemStack, level: ServerLevel, owner: Entity, slot: EquipmentSlot?) {
-        if (slot?.type == EquipmentSlot.Type.HAND && itemStack.count == 1) {
+        // Not while it is being emptied: it would turn its empty maps into maps of this spot
+        // as fast as they are dropped.
+        val beingEmptied = owner is LivingEntity && owner.isUsingItem && owner.useItem === itemStack
+        if (slot?.type == EquipmentSlot.Type.HAND && itemStack.count == 1 && !beingEmptied) {
             showMapFor(itemStack, level, owner)
         }
         // Vanilla map behaviour for the map shown: player marker, and drawing it while in hand.
@@ -104,8 +107,10 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
         return super.use(level, player, hand)
     }
 
+    // Runs on both sides, like the bundle: the client must empty its copy too, or in creative
+    // (where the client's inventory wins) it sends the full atlas back and the maps duplicate.
     override fun onUseTick(level: Level, livingEntity: LivingEntity, itemStack: ItemStack, ticksRemaining: Int) {
-        if (level !is ServerLevel || livingEntity !is Player) return
+        if (livingEntity !is Player) return
         val useDuration = getUseDuration(itemStack, livingEntity)
         val isFirstTick = ticksRemaining == useDuration
         if (isFirstTick || ticksRemaining < useDuration - 10 && ticksRemaining % 2 == 0) {
@@ -118,7 +123,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
     override fun getUseAnimation(itemStack: ItemStack): ItemUseAnimation = ItemUseAnimation.BUNDLE
 
     /** Drops the last map put in; once only empty maps are left, all of them at once. */
-    private fun dropOne(level: ServerLevel, player: Player, atlas: ItemStack) {
+    private fun dropOne(level: Level, player: Player, atlas: ItemStack) {
         val contents = contentsOf(atlas)
         val (dropped, rest) = when {
             contents.maps.isNotEmpty() -> contents.maps.last().create() to contents.copy(maps = contents.maps.dropLast(1))
@@ -126,7 +131,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             else -> return
         }
         atlas.set(ModContent.ATLAS_CONTENTS, rest)
-        player.drop(dropped, true, Prediction.SERVER_ONLY)
+        player.drop(dropped, true, Prediction.PREDICTED) // Only the server spawns the item.
         level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 0.8f, 0.8f + level.random.nextFloat() * 0.4f)
     }
 

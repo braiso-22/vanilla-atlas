@@ -7,6 +7,9 @@
   "entrypoints": {
     "fabric-gametest": [
       "vanillaatlas.gametest.AtlasGameTests"
+    ],
+    "fabric-client-gametest": [
+      "vanillaatlas.gametest.AtlasClientGameTests"
     ]
   },
   "depends": {
