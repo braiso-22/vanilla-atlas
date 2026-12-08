@@ -18,4 +18,11 @@
 
 ## Abierto
 
-- Nada por ahora.
+Comprobado en el juego (2026-12-08, Fabric 26.3): se ve el mapa en la mano izquierda, la derecha
+y a dos manos, cambia solo al caminar y suena el paso de página.
+
+- Al cambiar de mapa, la mano hace la animación de «volver a sacar el objeto». ¿Se deja así?
+- En NeoForge, sin nada que mostrar puede verse un mapa en blanco en vez del objeto atlas
+  (sin comprobar).
+- En un marco, el atlas se ve como el mapa que mostraba (vanilla decide por `map_id`), no con
+  su textura propia como pide el requisito. Falta arreglarlo.

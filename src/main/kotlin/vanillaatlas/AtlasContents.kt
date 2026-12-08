@@ -18,6 +18,8 @@ import net.minecraft.world.level.saveddata.maps.MapId
 data class AtlasContents(
     val maps: List<ItemStackTemplate>,
     val emptyMaps: Int,
+    /** Preferred scale when several maps cover the position; chosen in the atlas screen. */
+    val defaultScale: Int = 0,
 ) {
     val isEmpty: Boolean get() = maps.isEmpty() && emptyMaps == 0
 
@@ -54,6 +56,7 @@ data class AtlasContents(
 
     companion object {
         const val MAX_EMPTY_MAPS = 64
+        const val MAX_SCALE = 4
 
         val EMPTY = AtlasContents(emptyList(), 0)
 
@@ -63,12 +66,15 @@ data class AtlasContents(
                     .forGetter(AtlasContents::maps),
                 Codec.intRange(0, MAX_EMPTY_MAPS).optionalFieldOf("empty_maps", 0)
                     .forGetter(AtlasContents::emptyMaps),
+                Codec.intRange(0, MAX_SCALE).optionalFieldOf("default_scale", 0)
+                    .forGetter(AtlasContents::defaultScale),
             ).apply(instance, ::AtlasContents)
         }
 
         val STREAM_CODEC: StreamCodec<RegistryFriendlyByteBuf, AtlasContents> = StreamCodec.composite(
             ItemStackTemplate.STREAM_CODEC.apply(ByteBufCodecs.list()), AtlasContents::maps,
             ByteBufCodecs.VAR_INT, AtlasContents::emptyMaps,
+            ByteBufCodecs.VAR_INT, AtlasContents::defaultScale,
             ::AtlasContents,
         )
     }

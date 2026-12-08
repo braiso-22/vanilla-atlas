@@ -1,9 +1,13 @@
 package vanillaatlas
 
 import net.minecraft.ChatFormatting
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.sounds.SoundEvents
+import net.minecraft.sounds.SoundSource
 import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.SlotAccess
 import net.minecraft.world.entity.item.ItemEntity
 import net.minecraft.world.entity.player.Player
@@ -12,6 +16,7 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.ItemUtils
+import net.minecraft.world.item.MapItem
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
 import java.util.function.Consumer
@@ -19,8 +24,40 @@ import java.util.function.Consumer
 /**
  * The atlas. Maps go in by clicking with them on the atlas in an inventory (or with the
  * atlas on them), like a bundle. See docs/requisitos/gestion-de-mapas.md.
+ *
+ * In a hand it picks one of its maps and carries that map's `minecraft:map_id`. That is what
+ * vanilla (and NeoForge, for a [MapItem]) look at to draw a map in hand, send its data to the
+ * client, show the player's marker and update the map while exploring: the atlas reuses all of it.
  */
-class AtlasItem(properties: Properties) : Item(properties) {
+class AtlasItem(properties: Properties) : MapItem(properties) {
+
+    override fun inventoryTick(itemStack: ItemStack, level: ServerLevel, owner: Entity, slot: EquipmentSlot?) {
+        if (slot?.type == EquipmentSlot.Type.HAND && itemStack.count == 1) {
+            showMapFor(itemStack, level, owner)
+        }
+        // Vanilla map behaviour for the map shown: player marker, and drawing it while in hand.
+        super.inventoryTick(itemStack, level, owner, slot)
+    }
+
+    private fun showMapFor(atlas: ItemStack, level: ServerLevel, holder: Entity) {
+        val contents = contentsOf(atlas)
+        val candidates = contents.maps.mapNotNull { template ->
+            val id = template.get(DataComponents.MAP_ID) ?: return@mapNotNull null
+            val data = level.getMapData(id) ?: return@mapNotNull null
+            if (data.dimension != level.dimension()) return@mapNotNull null
+            MapSelection.Candidate(id, data.centerX, data.centerZ, data.scale.toInt())
+        }
+        val shown = atlas.get(DataComponents.MAP_ID)
+        val next = MapSelection.select(candidates, holder.x, holder.z, contents.defaultScale, shown)
+        if (next == shown) return
+
+        if (next == null) {
+            atlas.remove(DataComponents.MAP_ID) // Nothing to show: the atlas looks like itself.
+        } else {
+            atlas.set(DataComponents.MAP_ID, next)
+            if (shown != null) playPageTurnSound(level, holder)
+        }
+    }
 
     /** Carried map, clicked on the atlas in a slot. */
     override fun overrideOtherStackedOnMe(
@@ -92,6 +129,10 @@ class AtlasItem(properties: Properties) : Item(properties) {
 
         private fun playInsertSound(entity: Entity) =
             entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8f, 0.8f + entity.level().random.nextFloat() * 0.4f)
+
+        /** Heard by players nearby too, quietly. */
+        private fun playPageTurnSound(level: ServerLevel, entity: Entity) =
+            level.playSound(null, entity.x, entity.y, entity.z, SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.6f, 1.0f)
 
         private fun playInsertFailSound(entity: Entity) =
             entity.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0f, 1.0f)
