@@ -20,6 +20,31 @@
   ninguna versión.
 - 2026-12-09: el marco muestra la textura del atlas (comprobado en el juego).
 
+- 2026-12-09: un push a `main` **solo publica si cambia `mod.version`** (si su tag
+  `v<versión>` aún no existe). Con cambios de código sin subir la versión, solo se compila y
+  se pasan los tests. Se pueden acumular cambios en `main` y publicar cuando se quiera
+  subiendo la versión.
+
+### Números de versión
+
+- 2026-12-09: **versionado semántico** `MAJOR.MINOR.PATCH`. La versión de Minecraft no va en
+  el número del mod: va aparte en el nombre del jar (`…-0.2.0+26.3.jar`), así que sacar el mod
+  para otra versión de Minecraft no cambia la suya.
+- 2026-12-09: mientras sea **0.x**: **MINOR** (`0.2.0`) cuando se añade algo, **PATCH**
+  (`0.2.1`) solo arreglos. `-alpha`/`-beta` solo para probar algo antes de una versión
+  normal.
+- 2026-12-09: se pasa a la **1.0.0** cuando se cumple todo esto:
+  1. el **formato guardado** del atlas no va a cambiar sin migración (los mundos quedan a
+     salvo);
+  2. las funciones de [la idea](../idea.md) están hechas y probadas en el juego: mapa
+     automático, mapas vacíos como carga, gestión de mapas, dimensiones y mesa de
+     cartografía;
+  3. **NeoForge** publicado, o descartado a propósito;
+  4. ningún fallo conocido que **pierda mapas** o borre contenido del atlas;
+  5. la interfaz y las teclas no van a cambiar de forma notable.
+- 2026-12-09: después de la 1.0.0: **MAJOR** solo si se rompe algo (formato guardado sin
+  migración, quitar una función), **MINOR** funciones nuevas, **PATCH** arreglos.
+
 ## Abierto
 
 - Probar NeoForge en el juego (¿se ve un mapa en blanco sin nada que mostrar?) antes de
