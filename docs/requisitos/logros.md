@@ -22,14 +22,14 @@ registrado en el código común.
 ### Logros elegidos
 
 2026-12-09: de la lista de ideas se eligen estos. Todos salen en la **`0.2.0`**, junto con
-«Cartógrafo de bolsillo». Todos menos ese necesitan un trigger propio. Los nombres son
-provisionales salvo que se diga otra cosa.
+«Cartógrafo de bolsillo». Todos menos ese necesitan un trigger propio. Los nombres
+están en «Nombres y textos».
 
 1. **Primer trazo:** el atlas dibuja su **primer mapa** gastando un mapa vacío.
-2. **Listo para explorar** (nombre decidido): tener **64 mapas vacíos** en el atlas (el máximo
+2. **Listo para explorar**: tener **64 mapas vacíos** en el atlas (el máximo
    que caben).
 3. **Sin papel** (oculto): quedarse sin mapas vacíos cuando el atlas iba a dibujar uno.
-4. **Coleccionista de tesoros:** tener en un mismo atlas, a la vez, **un mapa de cada tipo de
+4. **Guía de viajes:** tener en un mismo atlas, a la vez, **un mapa de cada tipo de
    destino** de vanilla. En la 26.3 son 16, uno por decoración de destino (sacado de los
    cofres, barriles, arqueología y tratos del cartógrafo del juego):
    - aldeas: llanura, desierto, sabana, nieve y taiga;
@@ -58,40 +58,39 @@ provisionales salvo que se diga otra cosa.
   - «Sin papel» cuelga de «Primer trazo».
   - Cobertura en cadena: el de 3×3, luego el de 5×5 y luego el de 64 mapas.
 - 2026-12-09: «Primer trazo», «Listo para explorar» y el de 3×3 son `task`; el de 5×5 es
-  `goal`; «Coleccionista de tesoros» y el de 64 mapas son `challenge`. Los ocultos («Sin
+  `goal`; «Guía de viajes» y el de 64 mapas son `challenge`. Los ocultos («Sin
   papel» y «Me cansé de explorar») no se ven en el árbol hasta conseguirlos.
+
+### Nombres y textos
+
+2026-12-09: «Cartógrafo de bolsillo» como arriba, y el resto:
+
+| Logro | es_es (nombre / descripción) | en_us (nombre / descripción) |
+|---|---|---|
+| Primer trazo | «Primer trazo» / «Deja que un atlas dibuje un mapa nuevo» | «First Stroke» / «Let an atlas draw a new map» |
+| 64 vacíos | «Listo para explorar» / «Carga un atlas con 64 mapas vacíos» | «Ready to Explore» / «Load an atlas with 64 empty maps» |
+| Sin papel | «Sin papel» / «Quédate sin mapas vacíos en mitad de un viaje» | «Out of Paper» / «Run out of empty maps mid-journey» |
+| Un mapa de cada destino | «Guía de viajes» / «Reúne en un atlas un mapa de cada destino» | «Travel Guide» / «Collect a map of every destination in an atlas» |
+| Atlas destruido | «Me cansé de explorar» / «Tira un atlas lleno de mapas a un cactus o a la lava» | «Done Exploring» / «Throw an atlas full of maps into a cactus or lava» |
+| 3×3 | «El barrio» / «Cubre un área de 3×3 mapas» | «The Neighbourhood» / «Cover a 3×3 area of maps» |
+| 5×5 | «La comarca» / «Cubre un área de 5×5 mapas» | «The Region» / «Cover a 5×5 area of maps» |
+| 64 mapas | «Atlas del mundo» / «Ten 64 mapas distintos de una dimensión en un atlas» | «World Atlas» / «Have 64 different maps of one dimension in an atlas» |
+
+### Detalles
+
+- 2026-12-09: «Guía de viajes» cuenta por **decoración** (16 tipos): los mapas de campamento
+  de los 8 biomas cuentan como **un solo tipo**.
+- 2026-12-09: la lista de los 16 tipos va **fija** en el código, con un **test** que comprueba
+  que coincide con las decoraciones de todos los mapas de destino del juego. Si una versión
+  nueva añade un tipo, el test falla y se decide si entra.
+- 2026-12-09: en «Me cansé de explorar», los mapas que salen volando **se queman** si caen en
+  la lava, igual que el contenido de un bundle. No se protegen.
+- 2026-12-09: «Listo para explorar» salta al **meter el mapa vacío que llega a 64** y también
+  al **tener en el inventario un atlas con 64** (por ejemplo, uno que te pasa otro jugador).
 
 ## Abierto
 
-Preguntas, cada una con la respuesta recomendada:
-
-1. **Nombres y textos** (`es_es` / `en_us`):
-   *Recomendado:*
-
-   | Logro | es_es | en_us |
-   |---|---|---|
-   | Primer trazo | «Primer trazo» / «Deja que un atlas dibuje un mapa nuevo» | «First Stroke» / «Let an atlas draw a new map» |
-   | 64 vacíos | «Listo para explorar» / «Carga un atlas con 64 mapas vacíos» | «Ready to Explore» / «Load an atlas with 64 empty maps» |
-   | Sin papel | «Sin papel» / «Quédate sin mapas vacíos en mitad de un viaje» | «Out of Paper» / «Run out of empty maps mid-journey» |
-   | Coleccionista | «Guía de viajes» / «Reúne en un atlas un mapa de cada destino» | «Travel Guide» / «Collect a map of every destination in an atlas» |
-   | Atlas destruido | «Me cansé de explorar» / «Tira un atlas lleno de mapas a un cactus o a la lava» | «Done Exploring» / «Throw an atlas full of maps into a cactus or lava» |
-   | 3×3 | «El barrio» / «Cubre un área de 3×3 mapas» | «The Neighbourhood» / «Cover a 3×3 area of maps» |
-   | 5×5 | «La comarca» / «Cubre un área de 5×5 mapas» | «The Region» / «Cover a 5×5 area of maps» |
-   | 64 mapas | «Atlas del mundo» / «Ten 64 mapas distintos de una dimensión en un atlas» | «World Atlas» / «Have 64 different maps of one dimension in an atlas» |
-
-2. **Coleccionista: campamentos.** Los mapas de campamento apuntan a 8 biomas distintos, pero
-   todos tienen la misma decoración. ¿Cuentan como un solo tipo?
-   *Recomendado:* sí, se cuenta por **decoración** (16 tipos), no por bioma.
-3. **Coleccionista: versiones futuras.** ¿La lista de tipos va fija o se saca del juego?
-   *Recomendado:* una lista **fija** de decoraciones en el código, con un test que compruebe
-   que coincide con las decoraciones de todos los mapas de destino del juego. Así, si una
-   versión nueva añade un tipo, el test falla y se decide si entra.
-4. **Me cansé de explorar: ¿se queman también los mapas?** En la lava los mapas que salen
-   volando caen en la lava y se queman, igual que el contenido de un bundle.
-   *Recomendado:* sí, como en vanilla; no se protegen.
-5. **Listo para explorar: ¿cuándo salta?**
-   *Recomendado:* al meter el mapa vacío que llega a 64 y también al tener en el inventario
-   un atlas con 64 (por ejemplo, uno que te pasa otro jugador).
+- Nada por ahora.
 
 ## Ideas
 
