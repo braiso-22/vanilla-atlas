@@ -3,7 +3,7 @@ mod.id = "vanilla_atlas"
 mod.name = "Vanilla Atlas"
 mod.version = "0.1.0"
 # Modrinth project ID (Settings > General on Modrinth). Empty: nothing is published.
-publish.modrinth_id = ""
+publish.modrinth_id = "qWadtqg0"
 
 # Kotlin runtimes provided by mods the player installs.
 # The Kotlin plugin in settings.gradle.kts must not be newer than the Kotlin these ship.

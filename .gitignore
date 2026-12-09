@@ -11,3 +11,6 @@ logs/
 
 # Recorded by scripts/record-videos.sh
 videos/
+
+# Local secrets (Modrinth token)
+.config/
