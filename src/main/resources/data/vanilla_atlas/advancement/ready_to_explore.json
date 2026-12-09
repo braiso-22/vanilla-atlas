@@ -1,0 +1,28 @@
+{
+  "parent": "vanilla_atlas:pocket_cartographer",
+  "display": {
+    "icon": {
+      "id": "minecraft:map"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.ready_to_explore.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.ready_to_explore.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "ready_to_explore": {
+      "trigger": "vanilla_atlas:atlas_contents",
+      "conditions": {
+        "empty_maps": 64
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ready_to_explore"
+    ]
+  ]
+}

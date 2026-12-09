@@ -1,0 +1,28 @@
+{
+  "parent": "vanilla_atlas:pocket_cartographer",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.travel_guide.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.travel_guide.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "travel_guide": {
+      "trigger": "vanilla_atlas:atlas_contents",
+      "conditions": {
+        "every_destination": true
+      }
+    }
+  },
+  "requirements": [
+    [
+      "travel_guide"
+    ]
+  ]
+}

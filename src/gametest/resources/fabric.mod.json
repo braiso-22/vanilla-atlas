@@ -6,7 +6,8 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "vanillaatlas.gametest.AtlasGameTests"
+      "vanillaatlas.gametest.AtlasGameTests",
+      "vanillaatlas.gametest.AtlasAdvancementGameTests"
     ],
     "fabric-client-gametest": [
       "vanillaatlas.gametest.AtlasClientGameTests"

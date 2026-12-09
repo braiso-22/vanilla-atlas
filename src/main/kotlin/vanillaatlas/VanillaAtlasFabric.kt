@@ -14,6 +14,7 @@ object VanillaAtlasFabric : ModInitializer {
         ModContent.registerDataComponents { id, type -> Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, id, type) }
         ModContent.registerItems { key, item -> Registry.register(BuiltInRegistries.ITEM, key, item) }
         ModContent.registerMenus { id, type -> Registry.register(BuiltInRegistries.MENU, id, type) }
+        AtlasAdvancements.registerTriggers { id, trigger -> Registry.register(BuiltInRegistries.TRIGGER_TYPES, id, trigger) }
 
         ServerTickEvents.END_SERVER_TICK.register(DelayedTasks::tick)
 

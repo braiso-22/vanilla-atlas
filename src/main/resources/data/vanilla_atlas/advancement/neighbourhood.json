@@ -1,0 +1,28 @@
+{
+  "parent": "vanilla_atlas:pocket_cartographer",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.neighbourhood.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.neighbourhood.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "neighbourhood": {
+      "trigger": "vanilla_atlas:atlas_contents",
+      "conditions": {
+        "square": 3
+      }
+    }
+  },
+  "requirements": [
+    [
+      "neighbourhood"
+    ]
+  ]
+}

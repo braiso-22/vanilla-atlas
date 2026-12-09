@@ -1,0 +1,28 @@
+{
+  "parent": "vanilla_atlas:region",
+  "display": {
+    "icon": {
+      "id": "vanilla_atlas:atlas"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.world_atlas.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.world_atlas.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "world_atlas": {
+      "trigger": "vanilla_atlas:atlas_contents",
+      "conditions": {
+        "maps_in_one_dimension": 64
+      }
+    }
+  },
+  "requirements": [
+    [
+      "world_atlas"
+    ]
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "parent": "vanilla_atlas:neighbourhood",
+  "display": {
+    "icon": {
+      "id": "minecraft:cartography_table"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.region.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.region.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "region": {
+      "trigger": "vanilla_atlas:atlas_contents",
+      "conditions": {
+        "square": 5
+      }
+    }
+  },
+  "requirements": [
+    [
+      "region"
+    ]
+  ]
+}

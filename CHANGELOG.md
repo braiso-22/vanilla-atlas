@@ -2,6 +2,22 @@
 
 Each `## <version>` section is published as that version's changelog on Modrinth and GitHub.
 
+## 0.2.0
+
+Advancements, in their own tab:
+
+- Pocket Cartographer: get an atlas.
+- First Stroke: let an atlas draw a new map with one of its empty maps.
+- Ready to Explore: an atlas with 64 empty maps.
+- Travel Guide: an atlas with a map of each of the 16 destinations of explorer and treasure
+  maps (the five villages, monument, mansion, trial chambers, jungle temple, swamp hut,
+  ancient city, desert pyramid, mineshaft, warm ocean ruins, abandoned camp and buried
+  treasure).
+- The Neighbourhood and The Region: maps covering a 3×3 and a 5×5 area, of one scale and
+  dimension.
+- World Atlas: 64 different maps of one dimension in an atlas.
+- And two hidden ones.
+
 ## 0.1.0
 
 First release, for Fabric on Minecraft 26.3 and 26.4.

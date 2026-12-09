@@ -57,6 +57,8 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
         }
         // Vanilla map behaviour for the map shown: player marker, and drawing it while in hand.
         super.inventoryTick(itemStack, level, owner, slot)
+
+        if (owner is ServerPlayer) AtlasAdvancements.ATLAS_CONTENTS.trigger(owner, contentsOf(itemStack))
     }
 
     private fun showMapFor(atlas: ItemStack, level: ServerLevel, holder: Entity) {
@@ -70,9 +72,13 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
         val shown = atlas.get(DataComponents.MAP_ID)
 
         // No map of any scale covers this spot: spend an empty map on it, as vanilla would.
-        if (holder is Player && contents.emptyMaps > 0 && candidates.none { it.covers(holder.x, holder.z) }) {
-            createMap(atlas, contents, level, holder)
-            return
+        if (holder is Player && candidates.none { it.covers(holder.x, holder.z) }) {
+            if (contents.emptyMaps > 0) {
+                createMap(atlas, contents, level, holder)
+                return
+            }
+            // «Sin papel» (docs/requisitos/logros.md); in creative empty maps are never spent.
+            if (holder is ServerPlayer && !holder.hasInfiniteMaterials()) AtlasAdvancements.OUT_OF_EMPTY_MAPS.trigger(holder)
         }
 
         val next = MapSelection.select(candidates, holder.x, holder.z, contents.defaultScale, shown)
@@ -98,6 +104,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             contents.copy(maps = contents.maps + ItemStackTemplate.fromNonEmptyStack(map), emptyMaps = emptyMapsLeft),
         )
         atlas.set(DataComponents.MAP_ID, map.get(DataComponents.MAP_ID))
+        if (player is ServerPlayer) AtlasAdvancements.DREW_MAP.trigger(player)
 
         // Page turn, then the sound of drawing the new map.
         playPageTurnSound(level, player)
@@ -175,6 +182,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             self.set(ModContent.ATLAS_CONTENTS, contents.with(other, count))
             other.shrink(count)
             playInsertSound(player)
+            if (player is ServerPlayer) AtlasAdvancements.ATLAS_CONTENTS.trigger(player, contentsOf(self))
         } else {
             playInsertFailSound(player)
         }
@@ -194,6 +202,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
         if (!taken.isEmpty) {
             self.set(ModContent.ATLAS_CONTENTS, contents.with(taken, taken.count))
             playInsertSound(player)
+            if (player is ServerPlayer) AtlasAdvancements.ATLAS_CONTENTS.trigger(player, contentsOf(self))
         } else {
             playInsertFailSound(player)
         }
@@ -206,6 +215,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
     override fun onDestroyed(itemEntity: ItemEntity) {
         val contents = contentsOf(itemEntity.item)
         if (contents.isEmpty) return
+        AtlasAdvancements.atlasDestroyed(itemEntity)
         itemEntity.item.set(ModContent.ATLAS_CONTENTS, AtlasContents.EMPTY)
         ItemUtils.onContainerDestroyed(itemEntity, contents.toStacks().stream())
     }

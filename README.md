@@ -51,6 +51,12 @@ Shift + right-click with the atlas in hand drops all its maps, like emptying a b
 
 ![Emptying the atlas](docs/media/5-vaciar.gif)
 
+### Advancements
+
+Nine advancements in their own tab, there from the start, from getting your first atlas to charting a
+5×5 area, filling an atlas with 64 different maps or collecting a map of every explorer and
+treasure map destination. Two of them are hidden.
+
 ### Crafting
 
 1 leather + 1 empty map, shapeless. The new atlas is empty.
