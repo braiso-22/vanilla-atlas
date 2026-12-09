@@ -85,6 +85,9 @@ están en «Nombres y textos».
   nueva añade un tipo, el test falla y se decide si entra.
 - 2026-12-09: en «Me cansé de explorar», los mapas que salen volando **se queman** si caen en
   la lava, igual que el contenido de un bundle. No se protegen.
+- 2026-12-09 (al implementarlo): en «Me cansé de explorar» vale cualquier mapa dentro, también
+  los vacíos: lo que cuenta es que salga algo volando. El fuego incluye el de una fogata.
+  Implementado: un mixin en `ItemEntity.hurtServer` guarda el daño para saber qué lo destruyó.
 - 2026-12-09: «Listo para explorar» salta al **meter el mapa vacío que llega a 64** y también
   al **tener en el inventario un atlas con 64** (por ejemplo, uno que te pasa otro jugador).
 

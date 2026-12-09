@@ -29,6 +29,9 @@ object VanillaAtlasNeoForge {
                 Registries.MENU -> ModContent.registerMenus { id, type ->
                     event.register(Registries.MENU, id) { type }
                 }
+                Registries.TRIGGER_TYPE -> AtlasAdvancements.registerTriggers { id, trigger ->
+                    event.register(Registries.TRIGGER_TYPE, id) { trigger }
+                }
             }
         }
 

@@ -1,0 +1,26 @@
+{
+  "parent": "vanilla_atlas:first_stroke",
+  "display": {
+    "icon": {
+      "id": "minecraft:paper"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.out_of_paper.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.out_of_paper.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "out_of_paper": {
+      "trigger": "vanilla_atlas:out_of_empty_maps"
+    }
+  },
+  "requirements": [
+    [
+      "out_of_paper"
+    ]
+  ]
+}

@@ -3,6 +3,7 @@
   "package": "vanillaatlas.mixin",
   "compatibilityLevel": "${java}",
   "mixins": [
+    "ItemEntityMixin",
     "ItemFrameMixin"
   ],
   "client": [],

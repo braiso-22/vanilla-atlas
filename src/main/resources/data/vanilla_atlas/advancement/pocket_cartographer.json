@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "id": "vanilla_atlas:atlas"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.pocket_cartographer.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.pocket_cartographer.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "pocket_cartographer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "vanilla_atlas:atlas"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "pocket_cartographer"
+    ]
+  ]
+}

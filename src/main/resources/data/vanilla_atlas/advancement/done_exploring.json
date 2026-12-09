@@ -1,0 +1,26 @@
+{
+  "parent": "vanilla_atlas:pocket_cartographer",
+  "display": {
+    "icon": {
+      "id": "minecraft:cactus"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.done_exploring.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.done_exploring.description"
+    },
+    "frame": "task",
+    "hidden": true
+  },
+  "criteria": {
+    "done_exploring": {
+      "trigger": "vanilla_atlas:destroyed_atlas"
+    }
+  },
+  "requirements": [
+    [
+      "done_exploring"
+    ]
+  ]
+}

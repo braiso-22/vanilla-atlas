@@ -1,0 +1,25 @@
+{
+  "parent": "vanilla_atlas:pocket_cartographer",
+  "display": {
+    "icon": {
+      "id": "minecraft:filled_map"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.first_stroke.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.first_stroke.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "first_stroke": {
+      "trigger": "vanilla_atlas:drew_map"
+    }
+  },
+  "requirements": [
+    [
+      "first_stroke"
+    ]
+  ]
+}
