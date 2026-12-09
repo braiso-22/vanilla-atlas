@@ -9,7 +9,7 @@
     "description": {
       "translate": "advancements.vanilla_atlas.root.description"
     },
-    "background": "minecraft:block/cartography_table_top",
+    "background": "minecraft:block/bamboo_planks",
     "show_toast": false,
     "announce_to_chat": false
   },

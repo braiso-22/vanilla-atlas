@@ -19,7 +19,7 @@ registrado en el código común.
   que entras al mundo**: la gente la mira nada más instalar el mod y no quiere los logros
   mezclados con los de vanilla. (En Aventura, además, no se veía entera hasta matar el primer
   mob.) Su raíz se consigue sola en el primer tick (`minecraft:tick`), sin aviso ni anuncio,
-  con el icono del atlas y de fondo la mesa de cartografía. «Cartógrafo de bolsillo» cuelga
+  con el icono del atlas y de fondo tablones de bambú. «Cartógrafo de bolsillo» cuelga
   de ella.
 - 2026-12-09: se llama «**Cartógrafo de bolsillo**» / «Fabrica un atlas» (en inglés «Pocket
   Cartographer» / «Craft an atlas»), en `en_us` y `es_es`.
