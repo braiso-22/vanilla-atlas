@@ -1,12 +1,19 @@
 # Builds and tests every push and pull request. On `main`, when `mod.version` has no `v<version>`
 # tag yet, it also releases that version: Fabric jars to Modrinth (with the README as the project
 # description), then the tag and a GitHub release. See «Releasing» in the README.
+# Pushes and pull requests that only touch Markdown or docs/ do not run it.
 name: Build
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
   workflow_dispatch:
 
 permissions:

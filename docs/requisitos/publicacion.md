@@ -14,6 +14,10 @@
 - 2026-12-09: se publica **solo con GitHub Actions**: al hacer push a `main`, si `mod.version`
   no tiene tag `v<versión>`, se sube a Modrinth y se crea el tag y la release de GitHub. Las
   versiones con `-alpha`/`-beta` salen como alpha/beta.
+- 2026-12-09: los push y PR que **solo cambian Markdown** (`**.md`) o `docs/` **no lanzan** la
+  pipeline (ni build ni publicación). Si un push mezcla docs con código, se lanza entera.
+  Para publicar hace falta cambiar `mod.version`, que no es Markdown, así que no se pierde
+  ninguna versión.
 - 2026-12-09: el marco muestra la textura del atlas (comprobado en el juego).
 
 ## Abierto

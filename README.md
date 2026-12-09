@@ -109,6 +109,8 @@ creates the tag and a GitHub release. So, to release:
 2. Bump `mod.version`.
 3. Push to `main`.
 
+Pushes that only change Markdown files or `docs/` skip the workflow.
+
 Versions ending in `-alpha…` or `-beta…` are published as alpha or beta.
 
 The GIFs in `docs/media/` come from `scripts/record-videos.sh`:
