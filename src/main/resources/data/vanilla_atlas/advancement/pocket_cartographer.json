@@ -1,5 +1,5 @@
 {
-  "parent": "minecraft:adventure/root",
+  "parent": "vanilla_atlas:root",
   "display": {
     "icon": {
       "id": "vanilla_atlas:atlas"

@@ -13,7 +13,14 @@ registrado en el código común.
   atlas**.
 - 2026-12-09: salta al **tener el atlas en el inventario** (`inventory_changed`), como los
   logros de vanilla de «consigue X»: también si te lo dan o lo coges del suelo. Solo JSON.
-- 2026-12-09: va en la pestaña **Aventura** de vanilla, colgando de su raíz.
+- ~~2026-12-09: va en la pestaña **Aventura** de vanilla, colgando de su raíz.~~ Cambiado el
+  mismo día, ver abajo.
+- 2026-12-09: los logros del mod van en su **propia pestaña**, «Vanilla Atlas», visible **desde
+  que entras al mundo**: la gente la mira nada más instalar el mod y no quiere los logros
+  mezclados con los de vanilla. (En Aventura, además, no se veía entera hasta matar el primer
+  mob.) Su raíz se consigue sola en el primer tick (`minecraft:tick`), sin aviso ni anuncio,
+  con el icono del atlas y de fondo la mesa de cartografía. «Cartógrafo de bolsillo» cuelga
+  de ella.
 - 2026-12-09: se llama «**Cartógrafo de bolsillo**» / «Fabrica un atlas» (en inglés «Pocket
   Cartographer» / «Craft an atlas»), en `en_us` y `es_es`.
 - 2026-12-09: tipo `task` (marco normal), con aviso emergente y anuncio en el chat.
@@ -54,7 +61,7 @@ están en «Nombres y textos».
 
 ### Árbol y tipos
 
-- 2026-12-09: todos cuelgan de «Cartógrafo de bolsillo», en la pestaña Aventura.
+- 2026-12-09: todos cuelgan de «Cartógrafo de bolsillo», en la pestaña «Vanilla Atlas».
   - «Sin papel» cuelga de «Primer trazo».
   - Cobertura en cadena: el de 3×3, luego el de 5×5 y luego el de 64 mapas.
 - 2026-12-09: «Primer trazo», «Listo para explorar» y el de 3×3 son `task`; el de 5×5 es

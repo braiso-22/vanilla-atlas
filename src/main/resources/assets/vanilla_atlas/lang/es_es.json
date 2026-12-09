@@ -27,5 +27,7 @@
   "advancements.vanilla_atlas.region.title": "La comarca",
   "advancements.vanilla_atlas.region.description": "Cubre un área de 5×5 mapas",
   "advancements.vanilla_atlas.world_atlas.title": "Atlas del mundo",
-  "advancements.vanilla_atlas.world_atlas.description": "Ten 64 mapas distintos de una dimensión en un atlas"
+  "advancements.vanilla_atlas.world_atlas.description": "Ten 64 mapas distintos de una dimensión en un atlas",
+  "advancements.vanilla_atlas.root.title": "Vanilla Atlas",
+  "advancements.vanilla_atlas.root.description": "Lleva tu mundo cartografiado en un atlas"
 }

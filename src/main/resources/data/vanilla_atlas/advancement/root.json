@@ -1,0 +1,26 @@
+{
+  "display": {
+    "icon": {
+      "id": "vanilla_atlas:atlas"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.root.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.root.description"
+    },
+    "background": "minecraft:block/cartography_table_top",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ]
+}

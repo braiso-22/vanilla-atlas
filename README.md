@@ -53,7 +53,7 @@ Shift + right-click with the atlas in hand drops all its maps, like emptying a b
 
 ### Advancements
 
-Nine advancements in the vanilla Adventure tab, from getting your first atlas to charting a
+Nine advancements in their own tab, there from the start, from getting your first atlas to charting a
 5×5 area, filling an atlas with 64 different maps or collecting a map of every explorer and
 treasure map destination. Two of them are hidden.
 

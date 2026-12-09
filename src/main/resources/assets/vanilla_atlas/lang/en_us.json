@@ -27,5 +27,7 @@
   "advancements.vanilla_atlas.region.title": "The Region",
   "advancements.vanilla_atlas.region.description": "Cover a 5×5 area of maps",
   "advancements.vanilla_atlas.world_atlas.title": "World Atlas",
-  "advancements.vanilla_atlas.world_atlas.description": "Have 64 different maps of one dimension in an atlas"
+  "advancements.vanilla_atlas.world_atlas.description": "Have 64 different maps of one dimension in an atlas",
+  "advancements.vanilla_atlas.root.title": "Vanilla Atlas",
+  "advancements.vanilla_atlas.root.description": "Carry your charted world in an atlas"
 }

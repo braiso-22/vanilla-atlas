@@ -4,7 +4,7 @@ Each `## <version>` section is published as that version's changelog on Modrinth
 
 ## 0.2.0
 
-Advancements, in the vanilla Adventure tab:
+Advancements, in their own tab:
 
 - Pocket Cartographer: get an atlas.
 - First Stroke: let an atlas draw a new map with one of its empty maps.

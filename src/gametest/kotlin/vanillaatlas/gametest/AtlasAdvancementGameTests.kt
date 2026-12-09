@@ -61,6 +61,23 @@ class AtlasAdvancementGameTests {
     private fun square(helper: GameTestHelper, side: Int, x: Int, z: Int): List<ItemStack> =
         (0 until side).flatMap { i -> (0 until side).map { j -> mapAt(helper, x + i * 128, z + j * 128) } }
 
+    // Their own tab, there from the start (docs/requisitos/logros.md)
+
+    @GameTest
+    fun theAtlasTabIsThereFromTheStart(helper: GameTestHelper) {
+        val player = mockPlayer(helper)
+        player.tick() // where vanilla fires minecraft:tick
+        helper.assertHas(player, "root")
+        val tree = helper.level.server.advancements.tree()
+        for (holder in helper.level.server.advancements.allAdvancements.filter { it.id().namespace == VanillaAtlas.MOD_ID }) {
+            helper.assertTrue(
+                tree.get(holder)?.root()?.holder()?.id() == VanillaAtlas.id("root"),
+                "${holder.id()} is in the Vanilla Atlas tab",
+            )
+        }
+        helper.succeed()
+    }
+
     // «Cartógrafo de bolsillo»
 
     @GameTest
