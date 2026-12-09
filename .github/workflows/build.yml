@@ -1,5 +1,5 @@
 # Builds and tests every push and pull request. On `main`, when `mod.version` has no `v<version>`
-# tag yet, it also releases that version: Fabric jars to Modrinth (with the README as the project
+# tag yet, it also releases that version: Fabric and NeoForge jars to Modrinth (with the README as the project
 # description), then the tag and a GitHub release. See «Releasing» in the README.
 # Pushes and pull requests that only touch Markdown or docs/ do not run it.
 name: Build
@@ -98,4 +98,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "Vanilla Atlas $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" \
-            versions/*-fabric/build/libs/vanilla_atlas-fabric-"$VERSION"+*.jar
+            versions/*/build/libs/vanilla_atlas-*-"$VERSION"+*.jar

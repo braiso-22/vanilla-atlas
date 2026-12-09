@@ -2,8 +2,12 @@
 
 ## Decidido
 
-- 2026-12-09: se publica en **Modrinth**, de momento **solo Fabric** (26.3 y 26.4). NeoForge
-  compila pero no se ha probado en el juego; se publicará cuando se pruebe.
+- ~~2026-12-09: se publica en **Modrinth**, de momento **solo Fabric** (26.3 y 26.4). NeoForge
+  compila pero no se ha probado en el juego; se publicará cuando se pruebe.~~
+- 2026-12-09: se publica en **Modrinth** para **Fabric** (26.3 y 26.4) y, desde la `0.2.0`,
+  también para **NeoForge 26.3**, ya probado en el juego (carga, dibuja mapas y da los
+  logros). Necesita Kotlin for Forge. NeoForge 26.4 espera a que salga Kotlin for Forge para
+  26.4.
 - 2026-12-09: el **icono** del mod y de la página de Modrinth es la textura del objeto atlas
   ampliada a 512×512 sin suavizado (`assets/vanilla_atlas/icon.png`).
 - 2026-12-09: autor `braiso-22`, con contacto `braisfv22@gmail.com` en los metadatos del mod.
@@ -47,6 +51,4 @@
 
 ## Abierto
 
-- Probar NeoForge en el juego (¿se ve un mapa en blanco sin nada que mostrar?) antes de
-  publicarlo.
 - La galería de Modrinth se sube a mano (la pipeline no la toca): capturas en `docs/media/*.png`.
