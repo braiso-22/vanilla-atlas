@@ -19,53 +19,79 @@ registrado en el código común.
 - 2026-12-09: tipo `task` (marco normal), con aviso emergente y anuncio en el chat.
 - 2026-12-09: **sin recompensa**.
 
-### Logros elegidos para más adelante
+### Logros elegidos
 
-2026-12-09: de la lista de ideas se eligen estos. Todos necesitan un trigger propio. Los nombres
-son provisionales, salvo que se diga otra cosa.
+2026-12-09: de la lista de ideas se eligen estos. Todos salen en la **`0.2.0`**, junto con
+«Cartógrafo de bolsillo». Todos menos ese necesitan un trigger propio. Los nombres son
+provisionales salvo que se diga otra cosa.
 
 1. **Primer trazo:** el atlas dibuja su **primer mapa** gastando un mapa vacío.
-2. **Rellenito:** tener **64 mapas vacíos** en el atlas (el máximo que caben).
+2. **Listo para explorar** (nombre decidido): tener **64 mapas vacíos** en el atlas (el máximo
+   que caben).
 3. **Sin papel** (oculto): quedarse sin mapas vacíos cuando el atlas iba a dibujar uno.
-4. **Coleccionista de tesoros:** tener en el atlas **un mapa de cada estructura** que tiene
-   mapa en vanilla (los de explorador de los cartógrafos, el del tesoro…).
-5. **«Me cansé de explorar»** (oculto): **destruir un atlas** tirándolo a un **cactus** o a la
-   **lava**.
+4. **Coleccionista de tesoros:** tener en un mismo atlas, a la vez, **un mapa de cada tipo de
+   destino** de vanilla. En la 26.3 son 16, uno por decoración de destino (sacado de los
+   cofres, barriles, arqueología y tratos del cartógrafo del juego):
+   - aldeas: llanura, desierto, sabana, nieve y taiga;
+   - monumento oceánico, mansión del bosque, cámaras de desafío, templo de la jungla,
+     cabaña de la bruja, ciudad antigua, pirámide del desierto, mina abandonada, ruinas
+     oceánicas cálidas, **campamento abandonado** (la tienda de campaña, nuevo en 26.x) y el
+     **tesoro enterrado** (la X roja).
+5. **«Me cansé de explorar»** (oculto): **destruir un atlas con mapas dentro** tirándolo al
+   suelo y dejando que lo destruya un **cactus**, la **lava** o el **fuego**. La explosión y el
+   vacío no cuentan. Se lo lleva el **jugador que lo tiró**. Un atlas sin mapas no cuenta. Al
+   romperse, sus mapas salen volando como el contenido de un bundle (ya lo hace:
+   `AtlasItem.onDestroyed`).
 6. **Cobertura:** tres logros:
    - cubrir un área de **3×3** mapas;
    - cubrir un área de **5×5** mapas;
    - tener **64 o más mapas** explorados en el atlas.
 
+   Un área de N×N son N×N mapas **de la misma escala y la misma dimensión**, uno al lado del
+   otro en la cuadrícula de vanilla y formando un cuadrado. En los tres, los **duplicados
+   cuentan una vez**. El de 64 cuenta mapas llenos distintos de **una misma dimensión**, de
+   cualquier escala.
+
+### Árbol y tipos
+
+- 2026-12-09: todos cuelgan de «Cartógrafo de bolsillo», en la pestaña Aventura.
+  - «Sin papel» cuelga de «Primer trazo».
+  - Cobertura en cadena: el de 3×3, luego el de 5×5 y luego el de 64 mapas.
+- 2026-12-09: «Primer trazo», «Listo para explorar» y el de 3×3 son `task`; el de 5×5 es
+  `goal`; «Coleccionista de tesoros» y el de 64 mapas son `challenge`. Los ocultos («Sin
+  papel» y «Me cansé de explorar») no se ven en el árbol hasta conseguirlos.
+
 ## Abierto
 
-Preguntas sobre los logros elegidos, cada una con la respuesta recomendada:
+Preguntas, cada una con la respuesta recomendada:
 
-1. **¿En qué versión?** ¿Todos en la `0.2.0` con «Cartógrafo de bolsillo», o en otra?
-   *Recomendado:* la `0.2.0` sale solo con «Cartógrafo de bolsillo», que no necesita código, y
-   los elegidos van juntos en la `0.3.0`, que añade los triggers propios.
-2. **¿Cómo se ordenan en el árbol?**
-   *Recomendado:* todos cuelgan de «Cartógrafo de bolsillo». «Sin papel» cuelga de «Primer
-   trazo». El de 5×5 cuelga del de 3×3, y el de 64 mapas cuelga del de 5×5. Tipos: «Primer
-   trazo», «Rellenito» y el de 3×3 son `task`. El de 5×5 es `goal`. «Coleccionista de tesoros»
-   y el de 64 mapas son `challenge`, con su sonido y su anuncio especiales. Los ocultos no se
-   ven en el árbol hasta conseguirlos.
-3. **«Coleccionista de tesoros»: ¿qué mapas cuentan?**
-   *Recomendado:* uno por cada **tipo de marca de destino** de vanilla: monumento oceánico,
-   mansión del bosque, cámaras de desafío, tesoro enterrado, templo de la jungla, cabaña de la
-   bruja y los siete tipos de aldea. La lista exacta se saca de las decoraciones de mapa de la
-   versión de Minecraft al implementarlo. Cuenta tener todos a la vez en un mismo atlas.
-4. **«Me cansé de explorar»: ¿qué cuenta y quién se lo lleva?**
-   *Recomendado:* cuenta que el atlas, como objeto en el suelo, se destruya por **cactus, lava
-   o fuego**; la explosión y el vacío no. Se lo lleva el **jugador que lo tiró**, y vale
-   aunque el atlas esté vacío.
-5. **Cobertura: ¿qué es un «área» y qué es un mapa «explorado»?**
-   *Recomendado:* un área de N×N son N×N mapas **de la misma escala y la misma dimensión**,
-   uno al lado del otro en la cuadrícula de vanilla y formando un cuadrado. Los
-   **duplicados** cuentan una vez. Un mapa explorado es cualquier mapa lleno del atlas: el de
-   64 cuenta mapas distintos, sin duplicados, de cualquier escala y dimensión.
+1. **Nombres y textos** (`es_es` / `en_us`):
+   *Recomendado:*
 
-Pendiente para la siguiente tanda: nombres definitivos y textos (`en_us` y `es_es`) de los
-logros elegidos.
+   | Logro | es_es | en_us |
+   |---|---|---|
+   | Primer trazo | «Primer trazo» / «Deja que un atlas dibuje un mapa nuevo» | «First Stroke» / «Let an atlas draw a new map» |
+   | 64 vacíos | «Listo para explorar» / «Carga un atlas con 64 mapas vacíos» | «Ready to Explore» / «Load an atlas with 64 empty maps» |
+   | Sin papel | «Sin papel» / «Quédate sin mapas vacíos en mitad de un viaje» | «Out of Paper» / «Run out of empty maps mid-journey» |
+   | Coleccionista | «Guía de viajes» / «Reúne en un atlas un mapa de cada destino» | «Travel Guide» / «Collect a map of every destination in an atlas» |
+   | Atlas destruido | «Me cansé de explorar» / «Tira un atlas lleno de mapas a un cactus o a la lava» | «Done Exploring» / «Throw an atlas full of maps into a cactus or lava» |
+   | 3×3 | «El barrio» / «Cubre un área de 3×3 mapas» | «The Neighbourhood» / «Cover a 3×3 area of maps» |
+   | 5×5 | «La comarca» / «Cubre un área de 5×5 mapas» | «The Region» / «Cover a 5×5 area of maps» |
+   | 64 mapas | «Atlas del mundo» / «Ten 64 mapas distintos de una dimensión en un atlas» | «World Atlas» / «Have 64 different maps of one dimension in an atlas» |
+
+2. **Coleccionista: campamentos.** Los mapas de campamento apuntan a 8 biomas distintos, pero
+   todos tienen la misma decoración. ¿Cuentan como un solo tipo?
+   *Recomendado:* sí, se cuenta por **decoración** (16 tipos), no por bioma.
+3. **Coleccionista: versiones futuras.** ¿La lista de tipos va fija o se saca del juego?
+   *Recomendado:* una lista **fija** de decoraciones en el código, con un test que compruebe
+   que coincide con las decoraciones de todos los mapas de destino del juego. Así, si una
+   versión nueva añade un tipo, el test falla y se decide si entra.
+4. **Me cansé de explorar: ¿se queman también los mapas?** En la lava los mapas que salen
+   volando caen en la lava y se queman, igual que el contenido de un bundle.
+   *Recomendado:* sí, como en vanilla; no se protegen.
+5. **Listo para explorar: ¿cuándo salta?**
+   *Recomendado:* al meter el mapa vacío que llega a 64 y también al tener en el inventario
+   un atlas con 64 (por ejemplo, uno que te pasa otro jugador).
 
 ## Ideas
 
