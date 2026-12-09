@@ -12,3 +12,4 @@ Las decisiones llevan fecha; las preguntas abiertas se cierran moviéndolas a «
 - [Sonidos](sonidos.md)
 - [Mesa de cartografía](mesa-de-cartografia.md)
 - [Publicación](publicacion.md)
+- [Logros](logros.md)
