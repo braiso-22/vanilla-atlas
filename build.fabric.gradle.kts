@@ -4,6 +4,7 @@ plugins {
     // Applies the right Loom variant for the Minecraft version
     id("dev.kikugie.loom-back-compat")
     kotlin("jvm")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 // DO NOT set group = ...!
@@ -11,6 +12,10 @@ version = "${sc.properties["mod.version"]}+${sc.current.version}"
 base.archivesName = "${sc.properties["mod.id"]}-fabric"
 
 val requiredJava = JavaVersion.VERSION_25
+
+// Releases marked compatible on Modrinth
+val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
+    ?.asList().orEmpty().map { it.toString() }
 
 repositories {
     fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
@@ -126,5 +131,53 @@ tasks {
         inputs.property("version", sc.properties["mod.version"])
         from(loomx.modJar.flatMap { it.archiveFile }, loomx.modSourcesJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+    }
+}
+
+// Publishes the jar to Modrinth: `./gradlew publishMods`, run by .github/workflows/build.yml when
+// `mod.version` has no release yet. Without MODRINTH_TOKEN or a project ID it is a dry run.
+publishMods {
+    val modVersion = sc.properties["mod.version"]
+    val modrinthId = sc.properties["publish.modrinth_id"]
+    val token = providers.environmentVariable("MODRINTH_TOKEN")
+
+    file = loomx.modJar.flatMap { it.archiveFile }
+    version = project.version.toString()
+    displayName = "${sc.properties["mod.name"]} $modVersion for Fabric ${sc.current.version}"
+    type = when {
+        "-alpha" in modVersion -> ALPHA
+        "-beta" in modVersion -> BETA
+        else -> STABLE
+    }
+    modLoaders.add("fabric")
+    dryRun = token.map { it.isBlank() || modrinthId.isBlank() }.orElse(true)
+
+    // The `## <version>` section of CHANGELOG.md
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText.map { text ->
+        val section = text.lines()
+            .dropWhile { it.trim() != "## $modVersion" }.drop(1)
+            .takeWhile { !it.startsWith("## ") }
+            .joinToString("\n").trim()
+        section.ifEmpty { error("CHANGELOG.md has no `## $modVersion` section") }
+    }
+
+    modrinth {
+        accessToken = token
+        projectId = modrinthId
+        minecraftVersions.addAll(compatibleVersions)
+        environment = CLIENT_AND_SERVER
+        requires("fabric-api")
+        requires("fabric-language-kotlin")
+        additionalFile(loomx.modSourcesJar) {
+            type = SOURCES_JAR
+        }
+
+        // The README up to «Development», with images and links pointing at GitHub
+        projectDescription = providers.fileContents(rootProject.layout.projectDirectory.file("README.md")).asText.map {
+            val github = "https://github.com/braiso-22/vanilla-atlas"
+            it.substringAfter("\n").substringBefore("\n## Development").trim()
+                .replace("](docs/media/", "](https://raw.githubusercontent.com/braiso-22/vanilla-atlas/main/docs/media/")
+                .replace("](docs/", "]($github/blob/main/docs/")
+        }
     }
 }

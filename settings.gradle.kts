@@ -11,6 +11,8 @@ pluginManagement {
         // Must not be newer than the Kotlin that Kotlin for Forge ships (see stonecutter.properties.toml)
         kotlin("jvm") version "2.4.21"
         id("net.neoforged.moddev") version "2.0.150"
+        // Publishes to Modrinth (`publishMods`, see .github/workflows/build.yml)
+        id("me.modmuss50.mod-publish-plugin") version "2.2.1"
     }
 }
 

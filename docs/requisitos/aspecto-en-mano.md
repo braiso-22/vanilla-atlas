@@ -16,6 +16,9 @@
 - 2026-12-08: en la **mano derecha** y con **las dos manos** funciona **igual que un mapa en
   vanilla** (en la derecha se ve en grande; con la otra mano vacía, se sujeta con las dos).
 
+- 2026-12-09: en un **marco** se ve con su textura propia, no como el mapa que mostraba
+  (comprobado en el juego).
+
 ## Abierto
 
 Comprobado en el juego (2026-12-08, Fabric 26.3): se ve el mapa en la mano izquierda, la derecha
@@ -25,5 +28,3 @@ y a dos manos, cambia solo al caminar y suena el paso de página.
   deja**: acompaña al paso de página.
 - En NeoForge, sin nada que mostrar puede verse un mapa en blanco en vez del objeto atlas
   (sin comprobar).
-- En un marco, el atlas se ve como el mapa que mostraba (vanilla decide por `map_id`), no con
-  su textura propia. 2026-12-08: **se mantiene el requisito** (textura propia); falta arreglarlo.

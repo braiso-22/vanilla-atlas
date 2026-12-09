@@ -8,6 +8,8 @@ modId = "${id}"
 displayName = "${name}"
 version = "${version}"
 description = "A vanilla-feeling map folder: carry it in your off-hand and it always shows the map closest to you."
+authors = "braiso-22 <braisfv22@gmail.com>"
+logoFile = "assets/${id}/icon.png"
 displayURL = "https://github.com/braiso-22/vanilla-atlas"
 issueTrackerUrl = "https://github.com/braiso-22/vanilla-atlas/issues"
 
