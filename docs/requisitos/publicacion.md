@@ -4,7 +4,7 @@
 
 - ~~2026-12-09: se publica en **Modrinth**, de momento **solo Fabric** (26.3 y 26.4). NeoForge
   compila pero no se ha probado en el juego; se publicará cuando se pruebe.~~
-- 2026-12-09: se publica en **Modrinth** para **Fabric** (26.3 y 26.4) y, desde la `0.2.0`,
+- 2026-12-09: se publica en **Modrinth** para **Fabric** (26.3 y 26.4) y, desde la `0.3.0`,
   también para **NeoForge 26.3**, ya probado en el juego (carga, dibuja mapas y da los
   logros). Necesita Kotlin for Forge. NeoForge 26.4 espera a que salga Kotlin for Forge para
   26.4.
