@@ -1,7 +1,7 @@
 # See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
 mod.id = "vanilla_atlas"
 mod.name = "Vanilla Atlas"
-mod.version = "0.2.0"
+mod.version = "0.3.0"
 # Modrinth project ID (Settings > General on Modrinth). Empty: nothing is published.
 publish.modrinth_id = "qWadtqg0"
 

@@ -2,6 +2,11 @@
 
 Each `## <version>` section is published as that version's changelog on Modrinth and GitHub.
 
+## 0.3.0
+
+- Now also for NeoForge 26.3 (needs Kotlin for Forge).
+- The atlas recipe shows up in the recipe book as soon as you pick up leather.
+
 ## 0.2.0
 
 Advancements, in their own tab:

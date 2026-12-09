@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.registries.Registries
 import net.minecraft.gametest.framework.GameTestHelper
 import net.minecraft.resources.Identifier
+import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.damagesource.DamageSource
 import net.minecraft.world.entity.EquipmentSlot
@@ -69,12 +70,28 @@ class AtlasAdvancementGameTests {
         player.tick() // where vanilla fires minecraft:tick
         helper.assertHas(player, "root")
         val tree = helper.level.server.advancements.tree()
-        for (holder in helper.level.server.advancements.allAdvancements.filter { it.id().namespace == VanillaAtlas.MOD_ID }) {
+        val shown = helper.level.server.advancements.allAdvancements
+            .filter { it.id().namespace == VanillaAtlas.MOD_ID && it.value().display().isPresent }
+        helper.assertTrue(shown.size == 10, "advancements shown: ${shown.size}")
+        for (holder in shown) {
             helper.assertTrue(
                 tree.get(holder)?.root()?.holder()?.id() == VanillaAtlas.id("root"),
                 "${holder.id()} is in the Vanilla Atlas tab",
             )
         }
+        helper.succeed()
+    }
+
+    // The recipe book shows the atlas once you get leather (docs/requisitos/receta.md)
+
+    @GameTest
+    fun gettingLeatherUnlocksTheAtlasRecipe(helper: GameTestHelper) {
+        val player = mockPlayer(helper)
+        val recipe = ResourceKey.create(Registries.RECIPE, VanillaAtlas.id("atlas"))
+        helper.assertTrue(!player.recipeBook.contains(recipe), "recipe unlocked from the start")
+        player.inventory.add(ItemStack(Items.LEATHER))
+        player.inventoryMenu.broadcastChanges()
+        helper.assertTrue(player.recipeBook.contains(recipe), "recipe unlocked after getting leather")
         helper.succeed()
     }
 

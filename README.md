@@ -59,23 +59,23 @@ treasure map destination. Two of them are hidden.
 
 ### Crafting
 
-1 leather + 1 empty map, shapeless. The new atlas is empty.
+1 leather + 1 empty map, shapeless. The new atlas is empty. The recipe shows up in the recipe
+book as soon as you pick up leather.
 
 Zooming, copying and locking maps still happens at the cartography table: take the maps out
 of the atlas and use them as usual.
 
 ## Requirements
 
-| Minecraft | Fabric |
-|---|---|
-| 26.3 | yes |
-| 26.4 | yes |
+| Minecraft | Fabric | NeoForge |
+|---|---|---|
+| 26.3 | yes | yes |
+| 26.4 | yes | waiting for Kotlin for Forge |
 
-Needs [Fabric API](https://modrinth.com/mod/fabric-api) and
-[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin). Install it on both
-the client and the server.
-
-A NeoForge version is in the works.
+On Fabric it needs [Fabric API](https://modrinth.com/mod/fabric-api) and
+[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin); on NeoForge,
+[Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge). Install it on both the client
+and the server.
 
 ## Development
 
@@ -86,7 +86,7 @@ if missing).
 
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
-| 26.3 | yes | builds, not tested in game |
+| 26.3 | yes | yes |
 | 26.4 | yes | waiting for Kotlin for Forge |
 
 ```sh
@@ -107,7 +107,7 @@ Versions of Minecraft, loaders and dependencies live in `stonecutter.properties.
 
 Pushing to `main` builds and tests the mod. When `mod.version` in
 `stonecutter.properties.toml` has no `v<version>` tag yet, the
-[release workflow](.github/workflows/build.yml) also publishes the Fabric jars to Modrinth,
+[release workflow](.github/workflows/build.yml) also publishes the Fabric and NeoForge jars to Modrinth,
 updates the Modrinth description from this README (everything above «Development») and
 creates the tag and a GitHub release. So, to release:
 

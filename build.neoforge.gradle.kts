@@ -4,12 +4,17 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     id("net.neoforged.moddev")
     kotlin("jvm")
+    id("me.modmuss50.mod-publish-plugin")
 }
 
 version = "${sc.properties["mod.version"]}+${sc.current.version}"
 base.archivesName = "${sc.properties["mod.id"]}-neoforge"
 
 val requiredJava = JavaVersion.VERSION_25
+
+// Releases marked compatible on Modrinth
+val compatibleVersions: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
+    ?.asList().orEmpty().map { it.toString() }
 
 repositories {
     fun strictMaven(url: String, alias: String, vararg groups: String) = exclusiveContent {
@@ -110,5 +115,44 @@ tasks {
         inputs.property("version", sc.properties["mod.version"])
         from(jar.flatMap { it.archiveFile }, named<Jar>("sourcesJar").flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.file("libs/${sc.properties["mod.version"]}"))
+    }
+}
+
+// Publishes the jar to Modrinth, like on Fabric (see build.fabric.gradle.kts, which also sets the
+// project description). Without MODRINTH_TOKEN or a project ID it is a dry run.
+publishMods {
+    val modVersion = sc.properties["mod.version"]
+    val modrinthId = sc.properties["publish.modrinth_id"]
+    val token = providers.environmentVariable("MODRINTH_TOKEN")
+
+    file = tasks.jar.flatMap { it.archiveFile }
+    version = project.version.toString()
+    displayName = "${sc.properties["mod.name"]} $modVersion for NeoForge ${sc.current.version}"
+    type = when {
+        "-alpha" in modVersion -> ALPHA
+        "-beta" in modVersion -> BETA
+        else -> STABLE
+    }
+    modLoaders.add("neoforge")
+    dryRun = token.map { it.isBlank() || modrinthId.isBlank() }.orElse(true)
+
+    // The `## <version>` section of CHANGELOG.md
+    changelog = providers.fileContents(rootProject.layout.projectDirectory.file("CHANGELOG.md")).asText.map { text ->
+        val section = text.lines()
+            .dropWhile { it.trim() != "## $modVersion" }.drop(1)
+            .takeWhile { !it.startsWith("## ") }
+            .joinToString("\n").trim()
+        section.ifEmpty { error("CHANGELOG.md has no `## $modVersion` section") }
+    }
+
+    modrinth {
+        accessToken = token
+        projectId = modrinthId
+        minecraftVersions.addAll(compatibleVersions)
+        environment = CLIENT_AND_SERVER
+        requires("kotlin-for-forge")
+        additionalFile(tasks.named<Jar>("sourcesJar")) {
+            type = SOURCES_JAR
+        }
     }
 }
