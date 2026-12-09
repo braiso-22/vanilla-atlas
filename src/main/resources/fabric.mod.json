@@ -4,10 +4,19 @@
   "version": "${version}",
   "name": "${name}",
   "description": "A vanilla-feeling map folder: carry it in your off-hand and it always shows the map closest to you.",
-  "authors": [],
+  "authors": [
+    {
+      "name": "braiso-22",
+      "contact": {
+        "email": "braisfv22@gmail.com"
+      }
+    }
+  ],
   "license": "MIT",
+  "icon": "assets/${id}/icon.png",
   "contact": {
-    "sources": "https://github.com/braiso-22/vanilla-atlas"
+    "sources": "https://github.com/braiso-22/vanilla-atlas",
+    "issues": "https://github.com/braiso-22/vanilla-atlas/issues"
   },
   "environment": "*",
   "entrypoints": {

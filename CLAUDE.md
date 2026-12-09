@@ -36,3 +36,5 @@ Talk to the user in Spanish; docs under `docs/` are in Spanish.
   git), driven by `src/gametest/kotlin/vanillaatlas/gametest/AtlasVideos.kt`.
 - To see the mod load: `:26.3-fabric:runServer` or `:26.3-neoforge:runServer`, look for
   `Vanilla Atlas ... for Minecraft` in the log.
+- Releases: bump `mod.version` and add its `## <version>` section to `CHANGELOG.md`; pushing to
+  `main` publishes it (`.github/workflows/build.yml`, see «Releasing» in the README).

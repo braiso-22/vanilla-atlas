@@ -2,29 +2,86 @@
 
 A vanilla-feeling map folder for Minecraft.
 
-Carry the atlas in your off-hand and it always shows the map closest to where you are,
+Carry the atlas in your hand and it always shows the map closest to where you are,
 switching on its own as you walk. Put empty maps inside and they are filled in as you
 explore the places that have no map yet. No minimap, no HUD, no waypoints: you still
 have to craft maps and explore to chart your world.
 
-> Status: project skeleton. The mod loads, but has no features yet.
+## Features
 
-## Targets
+### The right map, always in hand
 
-| Minecraft | Fabric | NeoForge |
-|---|---|---|
-| 26.3 | yes | yes |
-| 26.4 | yes | waiting for Kotlin for Forge |
+Hold the atlas in your off-hand and it looks just like a vanilla map, showing the stored map
+that covers where you stand. Walk into another map's area and it turns the page by itself.
+It also works in the main hand and with both hands, like a normal map.
 
-Written in Kotlin (Mixin classes stay as thin Java shims). Players need
-[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin) + Fabric API, or
-[Kotlin for Forge](https://modrinth.com/mod/kotlin-for-forge) on NeoForge.
+![Walking with the atlas in the off-hand](docs/media/1-mapa-en-mano.gif)
+
+### Put maps in
+
+Drop maps onto the atlas in your inventory, like with a bundle: filled maps and stacks of
+empty maps. There is no limit on filled maps; up to 64 empty maps fit in.
+
+![Putting maps into the atlas](docs/media/2-meter-mapas.gif)
+
+### Empty maps chart new places
+
+While you hold the atlas, it spends one of its empty maps whenever you reach a place that
+none of its maps covers. The new maps follow the vanilla map grid, so they line up with each
+other and with the ones you made by hand. In creative mode empty maps are not used up.
+
+### Browse your maps
+
+Right-click with the atlas to open it:
+
+- **Maps:** a list of every map, row by row from north to south, with one tab per scale.
+  Click a map to take it out.
+- **Map:** your maps laid out where they are, like one big map of the world. Drag it around
+  and zoom with the mouse wheel.
+- Only the maps of the dimension you are in are shown, with a button to look at the others.
+- The scale tab you pick is the one the atlas prefers to show in your hand.
+
+![The list of maps](docs/media/3-lista-de-mapas.gif)
+
+![The map view](docs/media/4-vista-de-mapa.gif)
+
+### Empty the atlas
+
+Shift + right-click with the atlas in hand drops all its maps, like emptying a bundle.
+
+![Emptying the atlas](docs/media/5-vaciar.gif)
+
+### Crafting
+
+1 leather + 1 empty map, shapeless. The new atlas is empty.
+
+Zooming, copying and locking maps still happens at the cartography table: take the maps out
+of the atlas and use them as usual.
+
+## Requirements
+
+| Minecraft | Fabric |
+|---|---|
+| 26.3 | yes |
+| 26.4 | yes |
+
+Needs [Fabric API](https://modrinth.com/mod/fabric-api) and
+[Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin). Install it on both
+the client and the server.
+
+A NeoForge version is in the works.
 
 ## Development
 
-Built with [Stonecutter](https://stonecutter.kikugie.dev/): one `src/` for every Minecraft
-version and loader, with `versions/{minecraft}-{loader}` subprojects. Needs JDK 25 (Gradle
-downloads it if missing).
+Written in Kotlin (Mixin classes stay as thin Java shims). Built with
+[Stonecutter](https://stonecutter.kikugie.dev/): one `src/` for every Minecraft version and
+loader, with `versions/{minecraft}-{loader}` subprojects. Needs JDK 25 (Gradle downloads it
+if missing).
+
+| Minecraft | Fabric | NeoForge |
+|---|---|---|
+| 26.3 | yes | builds, not tested in game |
+| 26.4 | yes | waiting for Kotlin for Forge |
 
 ```sh
 ./gradlew build                          # every version and loader
@@ -40,10 +97,28 @@ downloads it if missing).
 
 Versions of Minecraft, loaders and dependencies live in `stonecutter.properties.toml`.
 
+### Releasing
+
+Pushing to `main` builds and tests the mod. When `mod.version` in
+`stonecutter.properties.toml` has no `v<version>` tag yet, the
+[release workflow](.github/workflows/build.yml) also publishes the Fabric jars to Modrinth,
+updates the Modrinth description from this README (everything above «Development») and
+creates the tag and a GitHub release. So, to release:
+
+1. Add a `## <version>` section at the top of [CHANGELOG.md](CHANGELOG.md).
+2. Bump `mod.version`.
+3. Push to `main`.
+
+Versions ending in `-alpha…` or `-beta…` are published as alpha or beta.
+
+The GIFs in `docs/media/` come from `scripts/record-videos.sh`:
+`ffmpeg -i videos/<name>.mp4 -vf "fps=10,scale=640:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" docs/media/<name>.gif`.
+
 ## Docs
 
 - [Idea and design notes](docs/idea.md) (in Spanish): the original idea, technical
   decisions and how to present the mod on the web.
+- [Requirements](docs/requisitos/README.md) (in Spanish), one file per topic.
 
 ## License
 
