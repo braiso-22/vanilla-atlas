@@ -20,6 +20,7 @@ import vanillaatlas.AtlasContents
 import vanillaatlas.AtlasItem
 import vanillaatlas.AtlasMenu
 import vanillaatlas.AtlasScreen
+import vanillaatlas.AtlasTeleport
 import vanillaatlas.ModContent
 import java.nio.file.Files
 import java.nio.file.Path
@@ -65,6 +66,7 @@ class AtlasVideos(private val context: ClientGameTestContext, private val frames
                 puttingMapsIn(server)
                 listOfMaps()
                 mapView()
+                travelling(server)
                 emptyingTheAtlas(server)
             }
     }
@@ -182,6 +184,61 @@ class AtlasVideos(private val context: ClientGameTestContext, private val frames
         record(10)
     }
 
+    /**
+     * Ender pearls into their slot, then in the map a right click on a discovered place and
+     * the travel button: one pearl takes the player there.
+     */
+    private fun travelling(server: Server) {
+        // A discovered place with ground to land on, a bit away from the player.
+        val target = server.compute { s ->
+            val player = s.player()
+            val level = player.level()
+            val atlas = player.offhandItem
+            val maps = AtlasItem.contentsOf(atlas).withInfosFrom(level::getMapData).mapInfos.filter { it.dimension == level.dimension() }
+            val offsets = listOf(-80 to -50, 70 to -50, -80 to 40, 70 to 40, -40 to -60, 40 to 60, -90 to 0, 90 to 0)
+            offsets.map { (dx, dz) -> player.blockX + dx to player.blockZ + dz }.first { (x, z) ->
+                val discovered = maps.any { map ->
+                    val data = level.getMapData(map.id) ?: return@any false
+                    val size = 1 shl map.scale
+                    val px = Math.floorDiv(x - (map.centerX - 64 * size), size)
+                    val pz = Math.floorDiv(z - (map.centerZ - 64 * size), size)
+                    px in 0 until 128 && pz in 0 until 128 && data.colors[px + pz * 128].toInt() != 0
+                }
+                discovered && AtlasTeleport.safeSpotNear(level, x, z) != null
+            }.also { player.inventory.setItem(11, ItemStack(Items.ENDER_PEARL, 16)) }
+        }
+        context.waitTicks(5)
+        clip("6-viajar")
+        record(10)
+        input.pressKey { it.keyUse }
+        context.waitForScreen(AtlasScreen::class.java)
+        moveTo(atlasPos(88, 120), 1)
+        record(10)
+        // Take the pearls and leave them in their slot.
+        moveTo(atlasPos(AtlasMenu.INVENTORY_X + 2 * 18 + 8, AtlasMenu.INVENTORY_Y + 8), 20)
+        click()
+        moveTo(atlasPos(AtlasMenu.ENDER_PEARLS_X + 8, AtlasMenu.ENDER_PEARLS_Y + 8), 25)
+        click()
+        record(25) // the slot's tooltip
+        val modeButton = AtlasScreen.WIDTH - 8 - 70 - 2 - AtlasScreen.MODE_BUTTON_WIDTH / 2
+        moveTo(atlasPos(modeButton, 9), 20)
+        click()
+        record(15)
+        val place = context.computeOnClient<Pair<Int, Int>, RuntimeException> {
+            (it.gui.screen() as AtlasScreen).mosaicPos(target.first + 0.5, target.second + 0.5)
+        }
+        moveTo(place, 25)
+        record(5)
+        rightClick()
+        record(25) // the cross and its coordinates
+        val button = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.gui.screen() as AtlasScreen).teleportButtonCentre }
+        moveTo(button, 20)
+        record(10)
+        click()
+        context.waitForScreen(null)
+        record(50) // landing there, with the pearl's particles
+    }
+
     /** Sneak + use: the maps come out one by one, like emptying a bundle. */
     private fun emptyingTheAtlas(server: Server) {
         // Maps taken out earlier may be in the main hand: put them away, the atlas is in the off-hand.
@@ -259,6 +316,11 @@ class AtlasVideos(private val context: ClientGameTestContext, private val frames
 
     private fun click() {
         input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT)
+        record(3)
+    }
+
+    private fun rightClick() {
+        input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
         record(3)
     }
 

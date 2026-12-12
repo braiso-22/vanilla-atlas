@@ -1,0 +1,40 @@
+# Updates the Modrinth project description from the README (see scripts/modrinth-description.sh)
+# when the README or its images change on `main`. Releases also update it, in build.yml; this
+# keeps it current between releases, as those pushes skip build.yml.
+name: Modrinth description
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - README.md
+      - docs/media/**
+      - scripts/modrinth-description.sh
+      - .github/workflows/modrinth-description.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update the description on Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          project=$(sed -n 's/^publish\.modrinth_id *= *"\(.*\)"/\1/p' stonecutter.properties.toml)
+          if [ -z "$project" ] || [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::warning::Not updated: set publish.modrinth_id in stonecutter.properties.toml and the MODRINTH_TOKEN secret"
+            exit 0
+          fi
+          scripts/modrinth-description.sh | jq -Rs '{body: .}' > "$RUNNER_TEMP/body.json"
+          curl --fail-with-body -sS -X PATCH "https://api.modrinth.com/v2/project/$project" \
+            -H "Authorization: $MODRINTH_TOKEN" \
+            -H "Content-Type: application/json" \
+            -H "User-Agent: braiso-22/vanilla-atlas (github.com/braiso-22/vanilla-atlas)" \
+            --data-binary "@$RUNNER_TEMP/body.json"
+          echo "Description of $project updated"

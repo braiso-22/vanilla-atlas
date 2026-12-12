@@ -56,6 +56,8 @@ dimensions, are out of reach. In creative mode pearls are not used up.
 
 Servers can turn it off with `/gamerule vanilla_atlas:teleport false`.
 
+![Travelling with ender pearls](docs/media/6-viajar.gif)
+
 ### Empty the atlas
 
 Shift + right-click with the atlas in hand drops all its maps and pearls, like emptying a bundle.
@@ -126,7 +128,9 @@ creates the tag and a GitHub release. So, to release:
 2. Bump `mod.version`.
 3. Push to `main`.
 
-Pushes that only change Markdown files or `docs/` skip the workflow.
+Pushes that only change Markdown files or `docs/` skip the workflow. When they change the README or
+its images, [another workflow](.github/workflows/modrinth-description.yml) updates the Modrinth
+description, without a release ([scripts/modrinth-description.sh](scripts/modrinth-description.sh)).
 
 Versions ending in `-alpha…` or `-beta…` are published as alpha or beta.
 
