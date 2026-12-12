@@ -37,5 +37,7 @@ deps.fabric_api = "0.169.2+26.4"
 
 [neoforge."26.4"]
 mod.mc_compat = "[26.4, 26.5)"
-# Beta: NeoForge had no stable build for 26.4 yet on 2026-12-08
-deps.neo_loader = "26.4.0.0-beta"
+# Beta: NeoForge had no stable build for 26.4 yet on 2026-12-12
+deps.neo_loader = "26.4.0.21-beta"
+# First Kotlin for Forge that loads on 26.4 (ships Kotlin 2.4.21)
+deps.kotlin_for_forge = "6.6.0"
