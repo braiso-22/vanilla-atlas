@@ -130,7 +130,9 @@ creates the tag and a GitHub release. So, to release:
 
 Pushes that only change Markdown files or `docs/` skip the workflow. When they change the README or
 its images, [another workflow](.github/workflows/modrinth-description.yml) updates the Modrinth
-description, without a release ([scripts/modrinth-description.sh](scripts/modrinth-description.sh)).
+description, without a release ([scripts/modrinth-description.sh](scripts/modrinth-description.sh)),
+and [a third one](.github/workflows/modrinth-gallery.yml) makes the Modrinth gallery the GIFs
+listed in [docs/media/gallery.tsv](docs/media/gallery.tsv).
 
 Versions ending in `-alpha…` or `-beta…` are published as alpha or beta.
 

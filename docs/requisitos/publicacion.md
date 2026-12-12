@@ -57,4 +57,8 @@
 
 ## Abierto
 
-- La galería de Modrinth se sube a mano (la pipeline no la toca): capturas en `docs/media/*.png`.
+- ~~La galería de Modrinth se sube a mano (la pipeline no la toca): capturas en `docs/media/*.png`.~~
+- 2026-12-12: la **galería de Modrinth** la sube un workflow (`.github/workflows/modrinth-gallery.yml`)
+  cuando cambia `docs/media/` en `main`: son los **GIFs del README**, en su orden, listados con
+  título y descripción en `docs/media/gallery.tsv`; el primero va destacado. Sustituye todas las
+  imágenes que hubiera (lo que no está en la lista desaparece de la galería).

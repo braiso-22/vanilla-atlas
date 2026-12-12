@@ -1,0 +1,36 @@
+# Makes the Modrinth gallery match docs/media/gallery.tsv (see scripts/modrinth-gallery.sh)
+# when the images or the list change on `main`, or when run by hand.
+name: Modrinth gallery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/media/**
+      - scripts/modrinth-gallery.sh
+      - .github/workflows/modrinth-gallery.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never two at once: each one removes the images that were there when it started.
+concurrency:
+  group: modrinth-gallery
+  cancel-in-progress: false
+
+jobs:
+  gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update the gallery on Modrinth
+        env:
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        run: |
+          if [ -z "$MODRINTH_TOKEN" ]; then
+            echo "::warning::Not updated: set the MODRINTH_TOKEN secret"
+            exit 0
+          fi
+          scripts/modrinth-gallery.sh
