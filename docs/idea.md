@@ -64,7 +64,7 @@ Decidido el 2026-12-08: el mod se escribe en **Kotlin** (y los scripts de Gradle
 - **Mixins en Java:** Mixin no soporta bien clases escritas en Kotlin, así que las clases
   `@Mixin` serán Java mínimo que solo llama a código Kotlin. Todo lo demás, Kotlin.
 - **Versión de Kotlin:** el compilador no puede ser más nuevo que el Kotlin que trae
-  Kotlin for Forge (2.4.21 con la 6.5.0); Fabric Language Kotlin trae uno más nuevo y no molesta.
+  Kotlin for Forge (2.4.21 con la 6.5.0 y la 6.6.0); Fabric Language Kotlin trae uno más nuevo y no molesta.
 
 ## Versión de Minecraft
 
@@ -75,10 +75,12 @@ Estado el 2026-12-08, comprobado en los Maven oficiales y arrancando un servidor
 | Versión | Fabric | NeoForge |
 |---|---|---|
 | 26.3 | Sí | Sí (`26.3.0.119`) |
-| 26.4 | Sí (Fabric API `0.169.2+26.4`) | **No:** NeoForge solo tiene `26.4.0.0-beta` y Kotlin for Forge `6.5.0` se niega a cargar en 26.4 |
+| 26.4 | Sí (Fabric API `0.169.2+26.4`) | ~~**No:** NeoForge solo tiene `26.4.0.0-beta` y Kotlin for Forge `6.5.0` se niega a cargar en 26.4~~ |
 
-El nodo `26.4-neoforge` está desactivado en `settings.gradle.kts` (sus propiedades ya están
-puestas): se activa cuando salga un Kotlin for Forge para 26.4.
+Actualizado el 2026-12-12: salió **Kotlin for Forge `6.6.0`** (Kotlin 2.4.21), que carga en
+26.4. El nodo `26.4-neoforge` está activo con NeoForge `26.4.0.21-beta` (aún no hay estable) y
+KFF `6.6.0`; 26.3 sigue con KFF `6.5.0`. En 26.4 NeoForge quitó `RegisterMenuScreensEvent`: las
+pantallas van al registro de cliente `ClientRegistries.MENU_SCREEN` con el mismo id que su menú.
 
 ## Estructura del proyecto
 
