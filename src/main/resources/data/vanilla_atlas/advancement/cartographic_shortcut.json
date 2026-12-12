@@ -1,0 +1,25 @@
+{
+  "parent": "vanilla_atlas:pocket_cartographer",
+  "display": {
+    "icon": {
+      "id": "minecraft:ender_pearl"
+    },
+    "title": {
+      "translate": "advancements.vanilla_atlas.cartographic_shortcut.title"
+    },
+    "description": {
+      "translate": "advancements.vanilla_atlas.cartographic_shortcut.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "cartographic_shortcut": {
+      "trigger": "vanilla_atlas:travelled"
+    }
+  },
+  "requirements": [
+    [
+      "cartographic_shortcut"
+    ]
+  ]
+}

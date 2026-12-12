@@ -45,16 +45,27 @@ Right-click with the atlas to open it:
 
 ![The map view](docs/media/4-vista-de-mapa.gif)
 
+### Travel with ender pearls
+
+Put up to 16 ender pearls in the atlas, in their own slot next to the empty maps (or drop them
+onto the atlas in your inventory). In the **Map** view, right-click a place you have already
+discovered on one of your maps: it is marked with its coordinates and a **Travel** button. One
+pearl takes you there, landing on safe ground, as if you had thrown it: same damage, same
+cooldown, and now and then an endermite. Places your maps have not discovered yet, and other
+dimensions, are out of reach. In creative mode pearls are not used up.
+
+Servers can turn it off with `/gamerule vanilla_atlas:teleport false`.
+
 ### Empty the atlas
 
-Shift + right-click with the atlas in hand drops all its maps, like emptying a bundle.
+Shift + right-click with the atlas in hand drops all its maps and pearls, like emptying a bundle.
 
 ![Emptying the atlas](docs/media/5-vaciar.gif)
 
 ### Advancements
 
-Nine advancements in their own tab, there from the start, from getting your first atlas to charting a
-5×5 area, filling an atlas with 64 different maps or collecting a map of every explorer and
+Ten advancements in their own tab, there from the start, from getting your first atlas to charting a
+5×5 area, travelling with ender pearls, filling an atlas with 64 different maps or collecting a map of every explorer and
 treasure map destination. Two of them are hidden.
 
 ### Crafting

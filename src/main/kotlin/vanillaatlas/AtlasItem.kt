@@ -156,12 +156,13 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
 
     override fun getUseAnimation(itemStack: ItemStack): ItemUseAnimation = ItemUseAnimation.BUNDLE
 
-    /** Drops the last map put in; once only empty maps are left, all of them at once. */
+    /** Drops the last map put in; once only empty maps and pearls are left, all of each at once. */
     private fun dropOne(level: Level, player: Player, atlas: ItemStack) {
         val contents = contentsOf(atlas)
         val (dropped, rest) = when {
             contents.maps.isNotEmpty() -> contents.maps.last().create() to contents.copy(maps = contents.maps.dropLast(1))
             contents.emptyMaps > 0 -> ItemStack(net.minecraft.world.item.Items.MAP, contents.emptyMaps) to contents.copy(emptyMaps = 0)
+            contents.enderPearls > 0 -> ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, contents.enderPearls) to contents.copy(enderPearls = 0)
             else -> return
         }
         atlas.set(ModContent.ATLAS_CONTENTS, rest)
@@ -169,12 +170,12 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
         level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 0.8f, 0.8f + level.random.nextFloat() * 0.4f)
     }
 
-    /** Carried map, clicked on the atlas in a slot. */
+    /** Carried map or ender pearls, clicked on the atlas in a slot. */
     override fun overrideOtherStackedOnMe(
         self: ItemStack, other: ItemStack, slot: Slot, clickAction: ClickAction, player: Player, carriedItem: SlotAccess,
     ): Boolean {
         if (self.count != 1 || clickAction != ClickAction.PRIMARY || other.isEmpty) return false
-        if (!isMap(other)) return false
+        if (!fitsInAtlas(other)) return false
 
         val contents = contentsOf(self)
         val count = if (slot.allowModification(player)) contents.acceptedCount(other) else 0
@@ -190,11 +191,11 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
         return true
     }
 
-    /** Carried atlas, clicked on a map in a slot. */
+    /** Carried atlas, clicked on a map or ender pearls in a slot. */
     override fun overrideStackedOnOther(self: ItemStack, slot: Slot, clickAction: ClickAction, player: Player): Boolean {
         if (self.count != 1 || clickAction != ClickAction.PRIMARY) return false
         val other = slot.item
-        if (!isMap(other)) return false
+        if (!fitsInAtlas(other)) return false
 
         val contents = contentsOf(self)
         val count = if (slot.allowModification(player)) contents.acceptedCount(other) else 0
@@ -232,6 +233,10 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             Component.translatable("item.vanilla_atlas.atlas.empty_maps", contents.emptyMaps, AtlasContents.MAX_EMPTY_MAPS)
                 .withStyle(ChatFormatting.GRAY),
         )
+        builder.accept(
+            Component.translatable("item.vanilla_atlas.atlas.ender_pearls", contents.enderPearls, AtlasContents.MAX_ENDER_PEARLS)
+                .withStyle(ChatFormatting.GRAY),
+        )
     }
 
     companion object {
@@ -239,8 +244,9 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
 
         fun contentsOf(stack: ItemStack): AtlasContents = stack.getOrDefault(ModContent.ATLAS_CONTENTS, AtlasContents.EMPTY)
 
-        private fun isMap(stack: ItemStack) =
-            stack.`is`(net.minecraft.world.item.Items.MAP) || stack.`is`(net.minecraft.world.item.Items.FILLED_MAP)
+        private fun fitsInAtlas(stack: ItemStack) =
+            stack.`is`(net.minecraft.world.item.Items.MAP) || stack.`is`(net.minecraft.world.item.Items.FILLED_MAP) ||
+                stack.`is`(net.minecraft.world.item.Items.ENDER_PEARL)
 
         private fun playInsertSound(entity: Entity) =
             entity.playSound(SoundEvents.BUNDLE_INSERT, 0.8f, 0.8f + entity.level().random.nextFloat() * 0.4f)

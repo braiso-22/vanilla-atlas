@@ -32,8 +32,10 @@ has visitado en uno de sus mapas.
   vacía el atlas entero.
 - 2026-12-12: al teletransportarte **se cierra la interfaz**. Al volver a abrirla sale en
   «Mapa», el último modo usado.
-- 2026-12-12: una **regla de juego** `vanillaAtlasTeleport`, activada por defecto. Desactivada,
-  no sale la confirmación, pero las perlas se siguen pudiendo guardar.
+- 2026-12-12: una **regla de juego**, activada por defecto. Desactivada, no sale la
+  confirmación, pero las perlas se siguen pudiendo guardar. Desde 26.x las reglas de juego son
+  un registro con ids en minúsculas, así que se llama `vanilla_atlas:teleport` (no
+  `vanillaAtlasTeleport`): `/gamerule vanilla_atlas:teleport false`.
 - 2026-12-12: los **sonidos y partículas** de una perla de vanilla: sonido de teletransporte y
   partículas de portal al salir y al llegar.
 - 2026-12-12: un **logro** nuevo, «**Atajo cartográfico**» / «Viaja con el atlas a un lugar de

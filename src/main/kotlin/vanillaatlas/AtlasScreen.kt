@@ -23,7 +23,8 @@ import net.minecraft.world.level.saveddata.maps.MapId
  * The atlas screen, in two modes. «Ver los mapas»: the atlas's maps of one scale and dimension,
  * row by row from north to south and west to east, to take them out. «Ver el mapa»: the same
  * maps where they are in the world, dragged around, with maps of other scales filling the gaps
- * half transparent. Client only.
+ * half transparent; a right click there picks a place to travel to with an ender pearl
+ * (docs/requisitos/teletransporte.md). Client only.
  * See docs/requisitos/gestion-de-mapas.md.
  */
 class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
@@ -34,6 +35,12 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     private lateinit var dimensionButton: Button
     private val scaleButtons = ArrayList<Button>()
     private lateinit var modeButton: Button
+    private lateinit var teleportButton: Button
+    private var teleportShown = false
+
+    /** The place picked to travel to, waiting for confirmation, and its block. */
+    private var pendingTarget: AtlasTeleport.Target? = null
+    private var pendingBlock = 0 to 0
     private val mapStates = HashMap<MapId, MapRenderState>()
 
     // «Ver el mapa»: the block at the centre of the view, and whether it is being dragged.
@@ -75,7 +82,77 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
             )
         }
         updateScaleButtons()
+        teleportButton = addRenderableWidget(
+            Button.builder(Component.translatable("gui.vanilla_atlas.teleport")) { confirmTeleport() }
+                .bounds(leftPos + GRID_X + MOSAIC_WIDTH - 2 - TELEPORT_BUTTON_WIDTH, topPos + GRID_Y + ROWS * CELL - 16, TELEPORT_BUTTON_WIDTH, 14)
+                .build(),
+        )
+        updateTeleportButton()
     }
+
+    private fun updateTeleportButton() {
+        teleportShown = mosaic && pendingTarget != null
+        //? if >=26.4 {
+        /*teleportButton.setVisible(teleportShown)
+        *///?} else {
+        teleportButton.visible = teleportShown
+        //?}
+        teleportButton.active = menu.contents.enderPearls > 0
+        val tooltip = if (teleportButton.active) "gui.vanilla_atlas.teleport.tooltip" else "gui.vanilla_atlas.teleport.no_pearls"
+        teleportButton.setTooltip(Tooltip.create(Component.translatable(tooltip)))
+    }
+
+    /** Travel needs the server's leave, and a place in the dimension the player is in. */
+    private fun canPickTeleport() = menu.canTeleport && dimension == minecraft.player!!.level().dimension()
+
+    /**
+     * The discovered map pixel at a block, on the maps shown: those of the chosen scale first,
+     * as they are drawn on top, then the finer ones.
+     */
+    private fun teleportTargetAt(blockX: Int, blockZ: Int): AtlasTeleport.Target? {
+        val scale = menu.contents.defaultScale
+        val maps = menu.contents.mapInfos
+            .filter { it.dimension == dimension && it.id.id <= AtlasTeleport.Target.MAX_MAP_ID }
+            .sortedWith(compareBy<MapInfo> { it.scale != scale }.thenBy { it.scale })
+        for (map in maps) {
+            val size = 1 shl map.scale
+            val pixelX = Math.floorDiv(blockX - (map.centerX - 64 * size), size)
+            val pixelZ = Math.floorDiv(blockZ - (map.centerZ - 64 * size), size)
+            if (pixelX !in 0 until 128 || pixelZ !in 0 until 128) continue
+            val data = minecraft.level!!.getMapData(map.id) ?: continue
+            if (data.colors[pixelX + pixelZ * 128].toInt() == 0) continue // not discovered
+            return AtlasTeleport.Target(map.id, pixelX, pixelZ)
+        }
+        return null
+    }
+
+    private fun pickTeleport(mouseX: Double, mouseY: Double) {
+        val blockX = Math.floor(viewX + (mouseX - (leftPos + GRID_X + MOSAIC_WIDTH / 2.0)) / pixelsPerBlock()).toInt()
+        val blockZ = Math.floor(viewZ + (mouseY - (topPos + GRID_Y + ROWS * CELL / 2.0)) / pixelsPerBlock()).toInt()
+        val target = teleportTargetAt(blockX, blockZ)
+        pendingTarget = target
+        if (target != null) {
+            val map = menu.contents.mapInfos.first { it.id == target.mapId }
+            pendingBlock = AtlasTeleport.blockOf(map.centerX, map.centerZ, map.scale, target.pixelX, target.pixelZ)
+        }
+    }
+
+    private fun confirmTeleport() {
+        val target = pendingTarget ?: return
+        pendingTarget = null
+        clickButton(target.toButton())
+    }
+
+    /** The place picked to travel to, if any; for tests. */
+    val teleportTarget: Pair<Int, Int>? get() = pendingBlock.takeIf { pendingTarget != null }
+
+    /** Where a block is drawn in «ver el mapa», in GUI coordinates; for tests. */
+    fun mosaicPos(blockX: Double, blockZ: Double): Pair<Int, Int> =
+        (leftPos + GRID_X + MOSAIC_WIDTH / 2.0 + (blockX - viewX) * pixelsPerBlock()).toInt() to
+            (topPos + GRID_Y + ROWS * CELL / 2.0 + (blockZ - viewZ) * pixelsPerBlock()).toInt()
+
+    /** The travel button; for tests. */
+    val teleportButtonCentre: Pair<Int, Int> get() = teleportButton.x + teleportButton.width / 2 to teleportButton.y + teleportButton.height / 2
 
     private fun modeName(): Component =
         Component.translatable(if (mosaic) "gui.vanilla_atlas.mode.mosaic" else "gui.vanilla_atlas.mode.list")
@@ -83,6 +160,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     private fun toggleMode() {
         clickButton(if (mosaic) AtlasMenu.MODE_LIST_BUTTON else AtlasMenu.MODE_MOSAIC_BUTTON)
         modeButton.message = modeName()
+        pendingTarget = null
     }
 
     /** «Ver el mapa» starts where the player is, or on the maps of another dimension. */
@@ -124,6 +202,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         dimension = all[(all.indexOf(dimension) + 1) % all.size]
         dimensionButton.message = dimensionName(dimension)
         scrollRow = 0
+        pendingTarget = null
         centreView()
     }
 
@@ -168,6 +247,12 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         val takes = left || event.button() == InputConstants.MOUSE_BUTTON_RIGHT
         if (takes) mapAt(event.x(), event.y())?.let { map ->
             clickButton(AtlasMenu.takeMapButton(map.id, toInventory = event.hasShiftDown()))
+            return true
+        }
+        // The travel button lies over the map: let it take its click.
+        if (teleportShown && teleportButton.isMouseOver(event.x(), event.y())) return super.mouseClicked(event, doubleClick)
+        if (!left && event.button() == InputConstants.MOUSE_BUTTON_RIGHT && mosaic && mapAtArea(event.x(), event.y())) {
+            if (canPickTeleport()) pickTeleport(event.x(), event.y())
             return true
         }
         if (left && mosaic && mapAtArea(event.x(), event.y())) {
@@ -245,15 +330,19 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     private fun extractAtlas(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int) {
         updateScaleButtons() // the scale can also change on the server
         modeButton.message = modeName()
+        updateTeleportButton()
         panel(graphics, leftPos, topPos, WIDTH, HEIGHT)
         for (slot in menu.slots) {
             if (slot.isActive) sprite(graphics, SLOT_SPRITE, leftPos + slot.x - 1, topPos + slot.y - 1, 18, 18)
         }
         // The empty maps slot shows a faded map while empty, as vanilla slots show their icons.
-        if (menu.slots[AtlasMenu.EMPTY_MAPS_SLOT].item.isEmpty) {
-            val x = leftPos + AtlasMenu.EMPTY_MAPS_X
-            val y = topPos + AtlasMenu.EMPTY_MAPS_Y
-            graphics.item(EMPTY_MAP_ICON, x, y)
+        // So does the ender pearls slot, with a faded pearl.
+        for ((slot, icon) in listOf(AtlasMenu.EMPTY_MAPS_SLOT to EMPTY_MAP_ICON, AtlasMenu.ENDER_PEARLS_SLOT to ENDER_PEARL_ICON)) {
+            val shown = menu.slots[slot]
+            if (!shown.item.isEmpty) continue
+            val x = leftPos + shown.x
+            val y = topPos + shown.y
+            graphics.item(icon, x, y)
             graphics.fill(x, y, x + 16, y + 16, FADE)
         }
         if (mosaic) extractMosaic(graphics) else extractGrid(graphics, mouseX, mouseY)
@@ -310,6 +399,18 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         }
         if (maps.isEmpty()) {
             graphics.centeredText(font, Component.translatable("gui.vanilla_atlas.no_maps_here"), x0 + width / 2, y0 + height / 2 - 4, GRAY)
+        }
+        if (pendingTarget != null) {
+            // A cross on the place, and its coordinates beside the travel button.
+            val (bx, bz) = pendingBlock
+            val mx = (originX + (bx + 0.5) * ppb).toInt()
+            val mz = (originZ + (bz + 0.5) * ppb).toInt()
+            graphics.fill(mx - 3, mz - 1, mx + 4, mz + 2, BLACK)
+            graphics.fill(mx - 1, mz - 3, mx + 2, mz + 4, BLACK)
+            graphics.fill(mx - 2, mz, mx + 3, mz + 1, MARKER)
+            graphics.fill(mx, mz - 2, mx + 1, mz + 3, MARKER)
+            graphics.fill(x0, y0 + height - 18, x0 + width, y0 + height, STRIP)
+            graphics.text(font, Component.translatable("gui.vanilla_atlas.teleport.target", bx, bz), x0 + 4, y0 + height - 13, WHITE, true)
         }
         graphics.disableScissor()
     }
@@ -407,7 +508,8 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         const val GRID_Y = 39
         const val SCROLLBAR_X = GRID_X + COLUMNS * CELL + 4
         const val SCALE_BUTTONS_Y = 20
-        const val SCALE_BUTTON_WIDTH = 26
+        const val SCALE_BUTTON_WIDTH = 24
+        const val TELEPORT_BUTTON_WIDTH = 50
         const val MODE_BUTTON_WIDTH = 46
         const val MOSAIC_WIDTH = SCROLLBAR_X + 12 - GRID_X
         const val DEFAULT_MOSAIC_MAP_SIZE = 64
@@ -426,6 +528,9 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         private const val OTHER_SCALE_FADE = 0x80C6C6C6.toInt()
         private const val FADE = 0xA08B8B8B.toInt()
         private val EMPTY_MAP_ICON = net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.MAP)
+        private val ENDER_PEARL_ICON = net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ENDER_PEARL)
+        private const val MARKER = 0xFFE03030.toInt()
+        private const val STRIP = 0xA0000000.toInt()
         private const val PARCHMENT = 0xFFE6D9B0.toInt()
         private const val PARCHMENT_EDGE = 0xFF9C8A5C.toInt()
 

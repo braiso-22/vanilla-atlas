@@ -32,6 +32,7 @@ object VanillaAtlasNeoForge {
                 Registries.TRIGGER_TYPE -> AtlasAdvancements.registerTriggers { id, trigger ->
                     event.register(Registries.TRIGGER_TYPE, id) { trigger }
                 }
+                Registries.GAME_RULE -> event.register(Registries.GAME_RULE, AtlasTeleport.RULE_ID) { AtlasTeleport.RULE }
             }
         }
 
