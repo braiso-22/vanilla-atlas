@@ -33,9 +33,7 @@ stonecutter {
         }
 
         match("26.3", "fabric", "neoforge")
-        // NeoForge 26.4 waits for Kotlin for Forge: 6.5.0 refuses to load on 26.4.
-        // Add "neoforge" back once a release supports it (its properties are already set).
-        match("26.4", "fabric")
+        match("26.4", "fabric", "neoforge")
         vcsVersion = "26.3-fabric"
     }
 }

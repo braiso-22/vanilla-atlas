@@ -76,7 +76,7 @@ tasks {
             register("name", sc.properties["mod.name"])
             register("version", sc.properties["mod.version"])
             register("minecraft", sc.properties["mod.mc_compat"])
-            register("kff", sc.properties["deps.kotlin_for_forge"].substringBefore('.'))
+            register("kff", sc.properties["deps.kotlin_for_forge"].substringBeforeLast('.'))
         }
 
         filesMatching("META-INF/neoforge.mods.toml") { expand(props) }

@@ -2,6 +2,10 @@
 
 Each `## <version>` section is published as that version's changelog on Modrinth and GitHub.
 
+## 0.3.1
+
+- Now also for NeoForge 26.4 (needs Kotlin for Forge 6.6.0 or newer).
+
 ## 0.3.0
 
 - Now also for NeoForge 26.3 (needs Kotlin for Forge).
