@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Records short videos of each feature into videos/ (not committed): a Fabric client plays
 # them (src/gametest/kotlin/vanillaatlas/gametest/AtlasVideos.kt) and ffmpeg joins the frames.
-# Also writes the README's GIFs (640x360, 10 fps) and their first frames into docs/media/.
+# Also writes the README's GIFs (640x360, 10 fps) and their first frames into docs/media/; a new
+# clip also needs its line in docs/media/gallery.tsv to reach the Modrinth gallery.
 # Opens a game window for a couple of minutes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
