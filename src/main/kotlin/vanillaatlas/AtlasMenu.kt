@@ -5,14 +5,17 @@ import net.minecraft.world.Container
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.entity.player.Player
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.inventory.AbstractContainerMenu
+import net.minecraft.world.inventory.DataSlot
 import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.saveddata.maps.MapId
 
 /**
- * The atlas screen's menu: the held atlas, a slot for its empty maps and the player's inventory.
+ * The atlas screen's menu: the held atlas, slots for its empty maps and its ender pearls, and
+ * the player's inventory.
  * Filled maps are not slots (there is no limit to them): the screen lists them itself and asks
  * for changes with [clickMenuButton]. See docs/requisitos/gestion-de-mapas.md.
  */
@@ -27,8 +30,12 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
     val atlas: ItemStack get() = player.getItemInHand(hand)
     val contents: AtlasContents get() = AtlasItem.contentsOf(atlas)
 
+    /** Whether the server lets players travel (its game rule): the client cannot see game rules. */
+    private val teleportAllowed = DataSlot.standalone()
+    val canTeleport: Boolean get() = teleportAllowed.get() == 1
+
     init {
-        addSlot(EmptyMapsSlot(EmptyMapsContainer(), EMPTY_MAPS_X, EMPTY_MAPS_Y))
+        addSlot(CountSlot(CountContainer(Items.MAP, AtlasContents.MAX_EMPTY_MAPS, { emptyMaps }) { copy(emptyMaps = it) }, EMPTY_MAPS_X, EMPTY_MAPS_Y))
         for (row in 0 until 3) for (col in 0 until 9) {
             addSlot(AtlasSlot(inventory, 9 + row * 9 + col, INVENTORY_X + col * 18, INVENTORY_Y + row * 18, SlotSection.INVENTORY))
         }
@@ -42,12 +49,22 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
         }
         // The off-hand is not shown, but its slot keeps the atlas there in sync while the screen is open.
         addSlot(LockedSlot(inventory, Inventory.SLOT_OFFHAND, -1000, -1000, SlotSection.EQUIPMENT, visible = false))
+        addSlot(CountSlot(CountContainer(Items.ENDER_PEARL, AtlasContents.MAX_ENDER_PEARLS, { enderPearls }) { copy(enderPearls = it) }, ENDER_PEARLS_X, ENDER_PEARLS_Y))
+
+        if (player is ServerPlayer) teleportAllowed.set(if (AtlasTeleport.isAllowed(player.level())) 1 else 0)
+        addDataSlot(teleportAllowed)
     }
 
     override fun stillValid(player: Player): Boolean = atlas.`is`(ModContent.ATLAS) && atlas.count == 1
 
     override fun clickMenuButton(player: Player, buttonId: Int): Boolean {
         when {
+            buttonId < 0 -> {
+                // Only the server travels; the client learns the result from the synced atlas.
+                if (player !is ServerPlayer) return true
+                val target = AtlasTeleport.Target.fromButton(buttonId) ?: return false
+                return AtlasTeleport.travel(player, this, target)
+            }
             buttonId in SCALE_BUTTONS -> setContents(contents.copy(defaultScale = buttonId - SCALE_BUTTONS.first))
             buttonId == MODE_LIST_BUTTON -> setContents(contents.copy(lastMode = AtlasContents.MODE_LIST))
             buttonId == MODE_MOSAIC_BUTTON -> setContents(contents.copy(lastMode = AtlasContents.MODE_MOSAIC))
@@ -81,8 +98,10 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
         if (stack.isEmpty) return ItemStack.EMPTY
         val original = stack.copy()
         when {
-            slotIndex == EMPTY_MAPS_SLOT -> if (!moveItemStackTo(stack, 1, 37, true)) return ItemStack.EMPTY
+            slotIndex == EMPTY_MAPS_SLOT || slotIndex == ENDER_PEARLS_SLOT ->
+                if (!moveItemStackTo(stack, 1, 37, true)) return ItemStack.EMPTY
             stack.`is`(Items.MAP) -> if (!moveItemStackTo(stack, EMPTY_MAPS_SLOT, EMPTY_MAPS_SLOT + 1, false)) return ItemStack.EMPTY
+            stack.`is`(Items.ENDER_PEARL) -> if (!moveItemStackTo(stack, ENDER_PEARLS_SLOT, ENDER_PEARLS_SLOT + 1, false)) return ItemStack.EMPTY
             stack.`is`(Items.FILLED_MAP) -> {
                 if (contents.acceptedCount(stack) == 0) return ItemStack.EMPTY
                 setContents(contents.with(stack, 1))
@@ -98,25 +117,30 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
         atlas.set(ModContent.ATLAS_CONTENTS, contents)
     }
 
-    /** The atlas's empty maps, as one stack of up to 64. */
-    private inner class EmptyMapsContainer : Container {
+    /** A count kept in the atlas ([read], [write]) as one stack of [item]: its empty maps or its ender pearls. */
+    private inner class CountContainer(
+        val item: net.minecraft.world.item.Item,
+        private val max: Int,
+        private val read: AtlasContents.() -> Int,
+        private val write: AtlasContents.(Int) -> AtlasContents,
+    ) : Container {
         private var stack = ItemStack.EMPTY
         private var synced = -1
 
-        /** Follows the atlas when it changes on its own (it spends empty maps while held). */
+        /** Follows the atlas when it changes on its own (it spends empty maps and pearls). */
         private fun refresh(): ItemStack {
-            val count = contents.emptyMaps
+            val count = contents.read()
             if (count != synced) {
-                stack = if (count > 0) ItemStack(Items.MAP, count) else ItemStack.EMPTY
+                stack = if (count > 0) ItemStack(item, count) else ItemStack.EMPTY
                 synced = count
             }
             return stack
         }
 
         private fun write() {
-            val count = if (stack.`is`(Items.MAP)) stack.count else 0
+            val count = if (stack.`is`(item)) stack.count else 0
             synced = count
-            if (count != contents.emptyMaps) setContents(contents.copy(emptyMaps = count))
+            if (count != contents.read()) setContents(contents.write(count))
         }
 
         override fun getContainerSize() = 1
@@ -128,7 +152,7 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
             stack = itemStack
             write()
         }
-        override fun getMaxStackSize() = AtlasContents.MAX_EMPTY_MAPS
+        override fun getMaxStackSize() = max
         override fun setChanged() = write()
         override fun stillValid(player: Player) = this@AtlasMenu.stillValid(player)
         override fun clearContent() = setItem(0, ItemStack.EMPTY)
@@ -144,9 +168,9 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
         Slot(container, index, x, y)
         //?}
 
-    private class EmptyMapsSlot(container: Container, x: Int, y: Int) : AtlasSlot(container, 0, x, y, SlotSection.CONTAINER) {
-        override fun mayPlace(itemStack: ItemStack) = itemStack.`is`(Items.MAP)
-        override fun getMaxStackSize() = AtlasContents.MAX_EMPTY_MAPS
+    private class CountSlot(private val counts: CountContainer, x: Int, y: Int) : AtlasSlot(counts, 0, x, y, SlotSection.CONTAINER) {
+        override fun mayPlace(itemStack: ItemStack) = itemStack.`is`(counts.item)
+        override fun getMaxStackSize() = counts.maxStackSize
     }
 
     /** The slot holding the atlas itself: it cannot be taken while its screen is open. */
@@ -159,10 +183,14 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
 
     companion object {
         const val EMPTY_MAPS_SLOT = 0
+        /** After the inventory and the hidden off-hand, so the other slots keep their indices. */
+        const val ENDER_PEARLS_SLOT = 38
 
         // Layout, shared with the screen.
         const val EMPTY_MAPS_X = 152
         const val EMPTY_MAPS_Y = 19
+        const val ENDER_PEARLS_X = EMPTY_MAPS_X - 18
+        const val ENDER_PEARLS_Y = EMPTY_MAPS_Y
         const val INVENTORY_X = 8
         const val INVENTORY_Y = 137
         const val HOTBAR_Y = 195

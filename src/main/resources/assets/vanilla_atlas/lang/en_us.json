@@ -29,5 +29,15 @@
   "advancements.vanilla_atlas.world_atlas.title": "World Atlas",
   "advancements.vanilla_atlas.world_atlas.description": "Have 64 different maps of one dimension in an atlas",
   "advancements.vanilla_atlas.root.title": "Vanilla Atlas",
-  "advancements.vanilla_atlas.root.description": "Carry your charted world in an atlas"
+  "advancements.vanilla_atlas.root.description": "Carry your charted world in an atlas",
+  "item.vanilla_atlas.atlas.ender_pearls": "Ender pearls: %s/%s",
+  "gui.vanilla_atlas.teleport.target": "X %s, Z %s",
+  "gui.vanilla_atlas.teleport": "Travel",
+  "gui.vanilla_atlas.teleport.tooltip": "Spend an ender pearl to travel here",
+  "gui.vanilla_atlas.teleport.no_pearls": "Put ender pearls in the atlas to travel",
+  "gui.vanilla_atlas.teleport.hint": "Right-click a discovered place to travel there",
+  "gamerule.vanilla_atlas.teleport": "Travel with an atlas",
+  "gamerule.vanilla_atlas.teleport.description": "Whether players can spend ender pearls in an atlas to travel to its maps",
+  "advancements.vanilla_atlas.cartographic_shortcut.title": "Cartographic Shortcut",
+  "advancements.vanilla_atlas.cartographic_shortcut.description": "Travel with an atlas to a place on one of its maps"
 }

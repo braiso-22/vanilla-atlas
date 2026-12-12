@@ -29,6 +29,72 @@ class AtlasClientGameTests : FabricClientGameTest {
         }
         sneakUseEmptiesTheAtlasInCreative(context)
         theScreenListsTheMapsAndTakesThemOut(context)
+        rightClickOnTheMapTravelsThere(context)
+    }
+
+    /**
+     * In «ver el mapa», a right click on a discovered place shows it with its coordinates, and
+     * the travel button takes the player there for a pearl (docs/requisitos/teletransporte.md).
+     */
+    private fun rightClickOnTheMapTravelsThere(context: ClientGameTestContext) {
+        context.worldBuilder().create().use { world ->
+            val server = world.server
+            server.runOnServer<RuntimeException> { s ->
+                val player = s.playerList.players.single()
+                val level = player.level()
+                // A map around the player, all of it discovered.
+                val map = MapItem.create(level, player.blockX, player.blockZ, 0, true, false)
+                level.getMapData(map.get(DataComponents.MAP_ID)!!)!!.colors.fill(4)
+                val atlas = ItemStack(ModContent.ATLAS)
+                atlas.set(
+                    ModContent.ATLAS_CONTENTS,
+                    AtlasContents(listOf(ItemStackTemplate.fromNonEmptyStack(map)), 0, lastMode = AtlasContents.MODE_MOSAIC, enderPearls = 2),
+                )
+                player.setItemInHand(InteractionHand.MAIN_HAND, atlas)
+            }
+            context.waitTicks(20)
+            context.input.pressKey { it.keyUse }
+            context.waitForScreen(AtlasScreen::class.java)
+            context.waitTicks(5)
+
+            // Right click 40 blocks east of the player, in window pixels.
+            val start = context.computeOnClient<Pair<Double, Double>, RuntimeException> { it.player!!.x to it.player!!.z }
+            val (x, y) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
+                val (gx, gy) = (mc.gui.screen() as AtlasScreen).mosaicPos(start.first + 40, start.second)
+                val scale = mc.window.guiScale.toDouble()
+                (gx + 0.5) * scale to (gy + 0.5) * scale
+            }
+            context.input.setCursorPos(x, y)
+            context.waitTick()
+            context.input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
+            context.waitTicks(2)
+            context.takeScreenshot("atlas-teleport-picked")
+            val target = context.computeOnClient<Pair<Int, Int>?, RuntimeException> { (it.gui.screen() as AtlasScreen).teleportTarget }
+            checkNotNull(target) { "a right click on a discovered place picks it" }
+            check(Math.abs(target.first - (start.first + 40)) <= 2 && Math.abs(target.second - start.second) <= 2) {
+                "picked $target, 40 blocks east of $start"
+            }
+
+            val (bx, by) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
+                val (gx, gy) = (mc.gui.screen() as AtlasScreen).teleportButtonCentre
+                val scale = mc.window.guiScale.toDouble()
+                gx * scale to gy * scale
+            }
+            context.input.setCursorPos(bx, by)
+            context.waitTick()
+            context.input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT)
+            context.waitForScreen(null)
+            context.waitTicks(5)
+
+            server.runOnServer<RuntimeException> { s ->
+                val player = s.playerList.players.single()
+                val pearls = AtlasItem.contentsOf(player.mainHandItem).enderPearls
+                check(pearls == 1) { "one pearl spent: $pearls left" }
+                check(Math.abs(player.blockX - target.first) <= 4 && Math.abs(player.blockZ - target.second) <= 4) {
+                    "the player travelled to $target, and is at ${player.blockPosition()}"
+                }
+            }
+        }
     }
 
     /** Use opens the screen; clicking a map puts it on the cursor (docs/requisitos/gestion-de-mapas.md). */

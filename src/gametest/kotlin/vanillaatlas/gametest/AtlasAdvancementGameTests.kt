@@ -72,7 +72,7 @@ class AtlasAdvancementGameTests {
         val tree = helper.level.server.advancements.tree()
         val shown = helper.level.server.advancements.allAdvancements
             .filter { it.id().namespace == VanillaAtlas.MOD_ID && it.value().display().isPresent }
-        helper.assertTrue(shown.size == 10, "advancements shown: ${shown.size}")
+        helper.assertTrue(shown.size == 11, "advancements shown: ${shown.size}")
         for (holder in shown) {
             helper.assertTrue(
                 tree.get(holder)?.root()?.holder()?.id() == VanillaAtlas.id("root"),

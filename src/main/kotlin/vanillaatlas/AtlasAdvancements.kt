@@ -33,6 +33,9 @@ object AtlasAdvancements {
     /** An atlas with maps inside, thrown by the player, burnt or was pricked to pieces. */
     val DESTROYED_ATLAS = AtlasEventTrigger()
 
+    /** The player travelled with an atlas to a place on one of its maps. */
+    val TRAVELLED = AtlasEventTrigger()
+
     /** What an atlas in the player's inventory holds; see [AtlasContentsTrigger.Instance]. */
     val ATLAS_CONTENTS = AtlasContentsTrigger()
 
@@ -41,6 +44,7 @@ object AtlasAdvancements {
         register(VanillaAtlas.id("out_of_empty_maps"), OUT_OF_EMPTY_MAPS)
         register(VanillaAtlas.id("destroyed_atlas"), DESTROYED_ATLAS)
         register(VanillaAtlas.id("atlas_contents"), ATLAS_CONTENTS)
+        register(VanillaAtlas.id("travelled"), TRAVELLED)
     }
 
     // «Me cansé de explorar»: Item.onDestroyed does not say what destroyed the item, so a mixin

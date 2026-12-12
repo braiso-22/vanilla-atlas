@@ -98,6 +98,14 @@ están en «Nombres y textos».
 - 2026-12-09: «Listo para explorar» salta al **meter el mapa vacío que llega a 64** y también
   al **tener en el inventario un atlas con 64** (por ejemplo, uno que te pasa otro jugador).
 
+### «Atajo cartográfico»
+
+- 2026-12-12: con el [teletransporte](teletransporte.md) llega un logro más: «**Atajo
+  cartográfico**» / «Viaja con el atlas a un lugar de uno de sus mapas» («Cartographic
+  Shortcut» / «Travel with an atlas to a place on one of its maps»). Cuelga de «Cartógrafo de
+  bolsillo», tipo `task`, sin recompensa, con el icono de la perla de ender. Trigger propio
+  `vanilla_atlas:travelled`.
+
 ## Abierto
 
 - Nada por ahora.

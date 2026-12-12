@@ -29,5 +29,15 @@
   "advancements.vanilla_atlas.world_atlas.title": "Atlas del mundo",
   "advancements.vanilla_atlas.world_atlas.description": "Ten 64 mapas distintos de una dimensión en un atlas",
   "advancements.vanilla_atlas.root.title": "Vanilla Atlas",
-  "advancements.vanilla_atlas.root.description": "Lleva tu mundo cartografiado en un atlas"
+  "advancements.vanilla_atlas.root.description": "Lleva tu mundo cartografiado en un atlas",
+  "item.vanilla_atlas.atlas.ender_pearls": "Perlas de ender: %s/%s",
+  "gui.vanilla_atlas.teleport.target": "X %s, Z %s",
+  "gui.vanilla_atlas.teleport": "Viajar",
+  "gui.vanilla_atlas.teleport.tooltip": "Gasta una perla de ender para viajar aquí",
+  "gui.vanilla_atlas.teleport.no_pearls": "Mete perlas de ender en el atlas para viajar",
+  "gui.vanilla_atlas.teleport.hint": "Clic derecho en un lugar descubierto para viajar allí",
+  "gamerule.vanilla_atlas.teleport": "Viajar con el atlas",
+  "gamerule.vanilla_atlas.teleport.description": "Si los jugadores pueden gastar perlas de ender del atlas para viajar a sus mapas",
+  "advancements.vanilla_atlas.cartographic_shortcut.title": "Atajo cartográfico",
+  "advancements.vanilla_atlas.cartographic_shortcut.description": "Viaja con el atlas a un lugar de uno de sus mapas"
 }

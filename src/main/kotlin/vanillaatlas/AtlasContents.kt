@@ -45,8 +45,8 @@ data class MapInfo(val id: MapId, val centerX: Int, val centerZ: Int, val scale:
 }
 
 /**
- * What an atlas holds: filled maps (kept whole, so names and other data survive) and a
- * count of empty maps. Immutable, as data components must be: every change returns a copy.
+ * What an atlas holds: filled maps (kept whole, so names and other data survive), a
+ * count of empty maps and a count of ender pearls, spent to travel to its maps. Immutable, as data components must be: every change returns a copy.
  */
 data class AtlasContents(
     val maps: List<ItemStackTemplate>,
@@ -57,6 +57,8 @@ data class AtlasContents(
     val mapInfos: List<MapInfo> = emptyList(),
     /** The screen opens in the mode used last: [MODE_LIST] or [MODE_MOSAIC]. */
     val lastMode: Int = MODE_LIST,
+    /** Spent one each to teleport (docs/requisitos/teletransporte.md). */
+    val enderPearls: Int = 0,
 ) {
     val mapIds: List<MapId> get() = maps.mapNotNull { it.get(DataComponents.MAP_ID) }
 
@@ -75,13 +77,14 @@ data class AtlasContents(
         return maps[index].create() to rest
     }
 
-    val isEmpty: Boolean get() = maps.isEmpty() && emptyMaps == 0
+    val isEmpty: Boolean get() = maps.isEmpty() && emptyMaps == 0 && enderPearls == 0
 
     fun contains(mapId: MapId): Boolean = maps.any { it.get(DataComponents.MAP_ID) == mapId }
 
     /** How many of [stack] this atlas would take; 0 if it takes none. */
     fun acceptedCount(stack: ItemStack): Int = when {
         stack.`is`(Items.MAP) -> minOf(stack.count, MAX_EMPTY_MAPS - emptyMaps).coerceAtLeast(0)
+        stack.`is`(Items.ENDER_PEARL) -> minOf(stack.count, MAX_ENDER_PEARLS - enderPearls).coerceAtLeast(0)
         stack.`is`(Items.FILLED_MAP) -> {
             val mapId = stack.get(DataComponents.MAP_ID)
             // A copy of a map already inside shares its data: storing it twice adds nothing.
@@ -94,6 +97,7 @@ data class AtlasContents(
     fun with(stack: ItemStack, count: Int): AtlasContents = when {
         count <= 0 -> this
         stack.`is`(Items.MAP) -> copy(emptyMaps = emptyMaps + count)
+        stack.`is`(Items.ENDER_PEARL) -> copy(enderPearls = enderPearls + count)
         else -> copy(maps = maps + ItemStackTemplate.fromNonEmptyStack(stack, 1))
     }
 
@@ -106,10 +110,12 @@ data class AtlasContents(
             add(ItemStack(Items.MAP, count))
             left -= count
         }
+        if (enderPearls > 0) add(ItemStack(Items.ENDER_PEARL, enderPearls))
     }
 
     companion object {
         const val MAX_EMPTY_MAPS = 64
+        const val MAX_ENDER_PEARLS = 16
         const val MAX_SCALE = 4
         const val MODE_LIST = 0
         const val MODE_MOSAIC = 1
@@ -128,6 +134,8 @@ data class AtlasContents(
                     .forGetter(AtlasContents::mapInfos),
                 Codec.intRange(MODE_LIST, MODE_MOSAIC).optionalFieldOf("last_mode", MODE_LIST)
                     .forGetter(AtlasContents::lastMode),
+                Codec.intRange(0, MAX_ENDER_PEARLS).optionalFieldOf("ender_pearls", 0)
+                    .forGetter(AtlasContents::enderPearls),
             ).apply(instance, ::AtlasContents)
         }
 
@@ -137,6 +145,7 @@ data class AtlasContents(
             ByteBufCodecs.VAR_INT, AtlasContents::defaultScale,
             MapInfo.STREAM_CODEC.apply(ByteBufCodecs.list()), AtlasContents::mapInfos,
             ByteBufCodecs.VAR_INT, AtlasContents::lastMode,
+            ByteBufCodecs.VAR_INT, AtlasContents::enderPearls,
             ::AtlasContents,
         )
     }

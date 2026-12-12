@@ -2,6 +2,18 @@
 
 Each `## <version>` section is published as that version's changelog on Modrinth and GitHub.
 
+## 0.4.0
+
+Travel with ender pearls:
+
+- Up to 16 ender pearls fit in the atlas, in their own slot next to the empty maps (or drop
+  them onto the atlas in your inventory).
+- In the Map view, right-click a place you have discovered on one of your maps: it shows its
+  coordinates and a Travel button. One pearl takes you there, landing on safe ground, as if
+  you had thrown it (same damage, cooldown and endermite chance). Free in creative mode.
+- Game rule `vanilla_atlas:teleport` to turn it off on a server.
+- New advancement: Cartographic Shortcut.
+
 ## 0.3.1
 
 - Now also for NeoForge 26.4 (needs Kotlin for Forge 6.6.0 or newer).
