@@ -8,8 +8,8 @@
   también para **NeoForge 26.3**, ya probado en el juego (carga, dibuja mapas y da los
   logros). Necesita Kotlin for Forge. ~~NeoForge 26.4 espera a que salga Kotlin for Forge para
   26.4.~~
-- 2026-12-12: **NeoForge 26.4** compila y arranca con Kotlin for Forge `6.6.0` (servidor y
-  cliente). Se publica cuando se pruebe en el juego, como se hizo con NeoForge 26.3.
+- 2026-12-12: **NeoForge 26.4** se publica desde la `0.3.1`, probado en el juego. Necesita
+  Kotlin for Forge `6.6.0` o más nuevo.
 - 2026-12-09: el **icono** del mod y de la página de Modrinth es la textura del objeto atlas
   ampliada a 512×512 sin suavizado (`assets/vanilla_atlas/icon.png`).
 - 2026-12-09: autor `braiso-22`, con contacto `braisfv22@gmail.com` en los metadatos del mod.
