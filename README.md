@@ -70,7 +70,7 @@ of the atlas and use them as usual.
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
 | 26.3 | yes | yes |
-| 26.4 | yes | waiting for Kotlin for Forge |
+| 26.4 | yes | yes |
 
 On Fabric it needs [Fabric API](https://modrinth.com/mod/fabric-api) and
 [Fabric Language Kotlin](https://modrinth.com/mod/fabric-language-kotlin); on NeoForge,
@@ -87,7 +87,7 @@ if missing).
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
 | 26.3 | yes | yes |
-| 26.4 | yes | waiting for Kotlin for Forge |
+| 26.4 | yes | yes |
 
 ```sh
 ./gradlew build                          # every version and loader
