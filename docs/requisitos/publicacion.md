@@ -16,6 +16,10 @@
 - 2026-12-09: la descripción de Modrinth es el **README** hasta «Development», en inglés, con
   **GIFs** de los vídeos de `scripts/record-videos.sh` (en `docs/media/`). La pipeline la
   actualiza en cada versión.
+- 2026-12-12: la descripción de Modrinth también se actualiza **sin sacar versión**, cuando
+  cambian el README o sus imágenes en `main` (`.github/workflows/modrinth-description.yml`, con
+  la API de Modrinth). El texto lo genera `scripts/modrinth-description.sh`, el mismo que usa
+  `publishMods` en cada versión.
 - 2026-12-09: un **CHANGELOG.md** con una sección `## <versión>` por versión.
 - 2026-12-09: se publica **solo con GitHub Actions**: al hacer push a `main`, si `mod.version`
   no tiene tag `v<versión>`, se sube a Modrinth y se crea el tag y la release de GitHub. Las

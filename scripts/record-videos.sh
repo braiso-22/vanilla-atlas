@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Records short videos of each feature into videos/ (not committed): a Fabric client plays
 # them (src/gametest/kotlin/vanillaatlas/gametest/AtlasVideos.kt) and ffmpeg joins the frames.
+# Also writes the README's GIFs (640x360, 10 fps) and their first frames into docs/media/.
 # Opens a game window for a couple of minutes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -13,4 +14,9 @@ for dir in "$out"/frames/*/; do
     ffmpeg -y -loglevel error -framerate 20 -i "$dir/%04d.png" \
         -vf "scale=1280:-2,format=yuv420p" -c:v libx264 -crf 20 -movflags +faststart "$out/$name.mp4"
     echo "videos/$name.mp4"
+    ffmpeg -y -loglevel error -framerate 20 -i "$dir/%04d.png" \
+        -vf "fps=10,scale=640:-2:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5" \
+        "docs/media/$name.gif"
+    cp "$dir/0000.png" "docs/media/$name.png"
+    echo "docs/media/$name.gif"
 done

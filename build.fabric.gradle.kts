@@ -172,12 +172,10 @@ publishMods {
             type = SOURCES_JAR
         }
 
-        // The README up to «Development», with images and links pointing at GitHub
-        projectDescription = providers.fileContents(rootProject.layout.projectDirectory.file("README.md")).asText.map {
-            val github = "https://github.com/braiso-22/vanilla-atlas"
-            it.substringAfter("\n").substringBefore("\n## Development").trim()
-                .replace("](docs/media/", "](https://raw.githubusercontent.com/braiso-22/vanilla-atlas/main/docs/media/")
-                .replace("](docs/", "]($github/blob/main/docs/")
-        }
+        // The README up to «Development», with images and links pointing at GitHub. The same script
+        // updates it between releases (.github/workflows/modrinth-description.yml).
+        projectDescription = providers.exec {
+            commandLine(rootProject.file("scripts/modrinth-description.sh").path)
+        }.standardOutput.asText.map { it.trim() }
     }
 }
