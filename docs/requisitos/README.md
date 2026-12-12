@@ -13,3 +13,4 @@ Las decisiones llevan fecha; las preguntas abiertas se cierran moviéndolas a «
 - [Mesa de cartografía](mesa-de-cartografia.md)
 - [Publicación](publicacion.md)
 - [Logros](logros.md)
+- [Teletransporte con perlas de ender](teletransporte.md)
