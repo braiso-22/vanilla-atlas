@@ -32,6 +32,7 @@ import net.minecraft.util.Prediction
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import java.util.function.Consumer
+import vanillaatlas.domain.MapSelection
 
 /**
  * The atlas. Maps go in by clicking with them on the atlas in an inventory (or with the
