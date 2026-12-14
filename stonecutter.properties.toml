@@ -3,7 +3,7 @@
 # the template (scripts/sync-template.sh).
 mod.id = "vanilla_atlas"
 mod.name = "Vanilla Atlas"
-mod.version = "0.4.0"
+mod.version = "0.4.1"
 # Kotlin package of the mod (src/main/kotlin/<package>)
 mod.package = "vanillaatlas"
 # The version the IDE sees and the one committed (`./gradlew "Reset active project"`)
