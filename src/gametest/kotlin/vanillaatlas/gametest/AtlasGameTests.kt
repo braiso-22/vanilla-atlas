@@ -21,6 +21,7 @@ import vanillaatlas.AtlasContents
 import vanillaatlas.AtlasItem
 import vanillaatlas.AtlasMenu
 import vanillaatlas.ModContent
+import vanillaatlas.domain.AtlasButton
 
 /**
  * End-to-end tests in a real server: real map data, a mock player, the atlas ticking in a hand.
@@ -262,7 +263,7 @@ class AtlasGameTests {
         val kept = mapAt(helper, 101_200, 101_000)
         val atlas = atlasWith(taken, kept)
         val (player, menu) = openAtlas(helper, atlas)
-        menu.clickMenuButton(player, AtlasMenu.takeMapButton(taken.mapId()!!, toInventory = false))
+        menu.clickMenuButton(player, AtlasMenu.takeMapButton(taken.mapId()!!, toInventory = false)!!)
         helper.assertEquals(menu.carried.mapId(), taken.mapId(), "map on the cursor")
         helper.assertEquals(AtlasItem.contentsOf(atlas).mapIds, listOf(kept.mapId()), "maps left inside")
         helper.succeed()
@@ -273,7 +274,7 @@ class AtlasGameTests {
         val taken = mapAt(helper, 102_000, 102_000)
         val atlas = atlasWith(taken)
         val (player, menu) = openAtlas(helper, atlas)
-        menu.clickMenuButton(player, AtlasMenu.takeMapButton(taken.mapId()!!, toInventory = true))
+        menu.clickMenuButton(player, AtlasMenu.takeMapButton(taken.mapId()!!, toInventory = true)!!)
         helper.assertTrue(menu.carried.isEmpty, "nothing on the cursor")
         helper.assertTrue(player.inventory.contains { it.mapId() == taken.mapId() }, "the map is in the inventory")
         helper.assertTrue(AtlasItem.contentsOf(atlas).maps.isEmpty(), "the atlas has no maps")
@@ -341,9 +342,9 @@ class AtlasGameTests {
     fun remembersTheLastMode(helper: GameTestHelper) {
         val atlas = atlasWith()
         val (player, menu) = openAtlas(helper, atlas)
-        menu.clickMenuButton(player, AtlasMenu.MODE_MOSAIC_BUTTON)
+        menu.clickMenuButton(player, AtlasButton.Mode(AtlasContents.MODE_MOSAIC).id)
         helper.assertEquals(AtlasItem.contentsOf(atlas).lastMode, AtlasContents.MODE_MOSAIC, "mode after choosing the map")
-        menu.clickMenuButton(player, AtlasMenu.MODE_LIST_BUTTON)
+        menu.clickMenuButton(player, AtlasButton.Mode(AtlasContents.MODE_LIST).id)
         helper.assertEquals(AtlasItem.contentsOf(atlas).lastMode, AtlasContents.MODE_LIST, "mode after choosing the list")
         helper.succeed()
     }
@@ -352,7 +353,7 @@ class AtlasGameTests {
     fun theScaleTabsSetTheDefaultScale(helper: GameTestHelper) {
         val atlas = atlasWith()
         val (player, menu) = openAtlas(helper, atlas)
-        menu.clickMenuButton(player, AtlasMenu.SCALE_BUTTONS.first + 3)
+        menu.clickMenuButton(player, AtlasButton.Scale(3).id)
         helper.assertEquals(AtlasItem.contentsOf(atlas).defaultScale, 3, "default scale")
         helper.succeed()
     }

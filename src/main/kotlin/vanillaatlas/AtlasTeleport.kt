@@ -73,8 +73,9 @@ object AtlasTeleport {
         fun toButton(): Int = pixel.toButton()
 
         companion object {
-            fun fromButton(buttonId: Int): Target? =
-                MapPixels.Pixel.fromButton(buttonId)?.let { Target(MapId(it.mapId), it.x, it.z) }
+            fun of(pixel: MapPixels.Pixel) = Target(MapId(pixel.mapId), pixel.x, pixel.z)
+
+            fun fromButton(buttonId: Int): Target? = MapPixels.Pixel.fromButton(buttonId)?.let(::of)
 
             /** Map ids beyond this do not fit in a button id; such atlases cannot travel to them. */
             const val MAX_MAP_ID = MapPixels.Pixel.MAX_MAP_ID

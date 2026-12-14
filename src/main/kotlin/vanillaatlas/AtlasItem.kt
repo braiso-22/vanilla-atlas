@@ -35,6 +35,7 @@ import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import java.util.function.Consumer
 import vanillaatlas.domain.MapSelection
+import vanillaatlas.domain.AtlasRules
 
 /**
  * The atlas. Maps go in by clicking with them on the atlas in an inventory (or with the
@@ -148,9 +149,7 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
     // (where the client's inventory wins) it sends the full atlas back and the maps duplicate.
     override fun onUseTick(level: Level, livingEntity: LivingEntity, itemStack: ItemStack, ticksRemaining: Int) {
         if (livingEntity !is Player) return
-        val useDuration = getUseDuration(itemStack, livingEntity)
-        val isFirstTick = ticksRemaining == useDuration
-        if (isFirstTick || ticksRemaining < useDuration - 10 && ticksRemaining % 2 == 0) {
+        if (AtlasRules.dropsOnUseTick(ticksRemaining, getUseDuration(itemStack, livingEntity))) {
             dropOne(level, livingEntity, itemStack)
         }
     }
@@ -162,11 +161,11 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
     /** Drops the last map put in; once only empty maps and pearls are left, all of each at once. */
     private fun dropOne(level: Level, player: Player, atlas: ItemStack) {
         val contents = contentsOf(atlas)
-        val (dropped, rest) = when {
-            contents.maps.isNotEmpty() -> contents.maps.last().create() to contents.copy(maps = contents.maps.dropLast(1))
-            contents.emptyMaps > 0 -> ItemStack(net.minecraft.world.item.Items.MAP, contents.emptyMaps) to contents.copy(emptyMaps = 0)
-            contents.enderPearls > 0 -> ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, contents.enderPearls) to contents.copy(enderPearls = 0)
-            else -> return
+        val (dropped, rest) = when (AtlasRules.nextDrop(contents.maps.size, contents.emptyMaps, contents.enderPearls)) {
+            AtlasRules.Drop.LAST_MAP -> contents.maps.last().create() to contents.copy(maps = contents.maps.dropLast(1))
+            AtlasRules.Drop.EMPTY_MAPS -> ItemStack(net.minecraft.world.item.Items.MAP, contents.emptyMaps) to contents.copy(emptyMaps = 0)
+            AtlasRules.Drop.ENDER_PEARLS -> ItemStack(net.minecraft.world.item.Items.ENDER_PEARL, contents.enderPearls) to contents.copy(enderPearls = 0)
+            null -> return
         }
         atlas.set(ModContent.ATLAS_CONTENTS, rest)
         // Only the server spawns the item.

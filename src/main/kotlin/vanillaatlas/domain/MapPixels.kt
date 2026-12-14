@@ -38,7 +38,8 @@ object MapPixels {
             fun fromButton(buttonId: Int): Pixel? {
                 if (buttonId >= 0) return null
                 val packed = -1 - buttonId
-                return Pixel(packed / (SIZE * SIZE), packed % SIZE, packed / SIZE % SIZE)
+                val mapId = packed / (SIZE * SIZE)
+                return if (mapId > MAX_MAP_ID) null else Pixel(mapId, packed % SIZE, packed / SIZE % SIZE)
             }
         }
     }

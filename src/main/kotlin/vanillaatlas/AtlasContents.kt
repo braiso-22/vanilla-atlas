@@ -14,6 +14,7 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.saveddata.maps.MapId
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData
+import vanillaatlas.domain.AtlasRules
 
 /**
  * Where a map is: what the client needs to sort, filter and place maps in the atlas screen, as
@@ -82,15 +83,15 @@ data class AtlasContents(
     fun contains(mapId: MapId): Boolean = maps.any { it.get(DataComponents.MAP_ID) == mapId }
 
     /** How many of [stack] this atlas would take; 0 if it takes none. */
-    fun acceptedCount(stack: ItemStack): Int = when {
-        stack.`is`(Items.MAP) -> minOf(stack.count, MAX_EMPTY_MAPS - emptyMaps).coerceAtLeast(0)
-        stack.`is`(Items.ENDER_PEARL) -> minOf(stack.count, MAX_ENDER_PEARLS - enderPearls).coerceAtLeast(0)
-        stack.`is`(Items.FILLED_MAP) -> {
-            val mapId = stack.get(DataComponents.MAP_ID)
-            // A copy of a map already inside shares its data: storing it twice adds nothing.
-            if (mapId == null || contains(mapId)) 0 else 1
+    fun acceptedCount(stack: ItemStack): Int {
+        val mapId = stack.get(DataComponents.MAP_ID)
+        val item = when {
+            stack.`is`(Items.MAP) -> AtlasRules.Item.EMPTY_MAP
+            stack.`is`(Items.ENDER_PEARL) -> AtlasRules.Item.ENDER_PEARL
+            stack.`is`(Items.FILLED_MAP) && mapId != null -> AtlasRules.Item.FILLED_MAP
+            else -> AtlasRules.Item.OTHER
         }
-        else -> 0
+        return AtlasRules.acceptedCount(item, stack.count, emptyMaps, enderPearls, alreadyInside = mapId != null && contains(mapId))
     }
 
     /** Adds [count] items like [stack], which must be at most [acceptedCount]. */
@@ -114,11 +115,11 @@ data class AtlasContents(
     }
 
     companion object {
-        const val MAX_EMPTY_MAPS = 64
-        const val MAX_ENDER_PEARLS = 16
-        const val MAX_SCALE = 4
-        const val MODE_LIST = 0
-        const val MODE_MOSAIC = 1
+        const val MAX_EMPTY_MAPS = AtlasRules.MAX_EMPTY_MAPS
+        const val MAX_ENDER_PEARLS = AtlasRules.MAX_ENDER_PEARLS
+        const val MAX_SCALE = AtlasRules.MAX_SCALE
+        const val MODE_LIST = AtlasRules.MODE_LIST
+        const val MODE_MOSAIC = AtlasRules.MODE_MOSAIC
 
         val EMPTY = AtlasContents(emptyList(), 0)
 
