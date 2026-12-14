@@ -2,6 +2,13 @@
 
 Each `## <version>` section is published as that version's changelog on Modrinth and GitHub.
 
+## 0.4.1
+
+- Now also for Minecraft 26.1 (26.1, 26.1.1, 26.1.2) and 26.2, on Fabric and NeoForge.
+- On 26.1 and 26.2 the Travel Guide advancement asks for the 11 kinds of destination maps those
+  versions have (ancient city, desert pyramid, mineshaft, warm ocean ruins and abandoned camp
+  maps came in 26.3).
+
 ## 0.4.0
 
 Travel with ender pearls:
