@@ -1,7 +1,13 @@
 # See https://stonecutter.kikugie.dev/wiki/config/properties#centralized-properties
+# Everything specific to this mod lives here; the build scripts are shared by every mod made from
+# the template (scripts/sync-template.sh).
 mod.id = "vanilla_atlas"
 mod.name = "Vanilla Atlas"
 mod.version = "0.4.0"
+# Kotlin package of the mod (src/main/kotlin/<package>)
+mod.package = "vanillaatlas"
+# The version the IDE sees and the one committed (`./gradlew "Reset active project"`)
+mod.vcs_version = "26.3-fabric"
 # Modrinth project ID (Settings > General on Modrinth). Empty: nothing is published.
 publish.modrinth_id = "qWadtqg0"
 
