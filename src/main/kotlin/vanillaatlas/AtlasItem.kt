@@ -28,7 +28,9 @@ import net.minecraft.world.item.MapItem
 import net.minecraft.world.item.TooltipFlag
 import net.minecraft.world.item.component.TooltipDisplay
 import net.minecraft.world.level.Level
+//? if >=26.3 {
 import net.minecraft.util.Prediction
+//?}
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.InteractionResult
 import java.util.function.Consumer
@@ -167,7 +169,12 @@ class AtlasItem(properties: Properties) : MapItem(properties) {
             else -> return
         }
         atlas.set(ModContent.ATLAS_CONTENTS, rest)
-        player.drop(dropped, true, Prediction.PREDICTED) // Only the server spawns the item.
+        // Only the server spawns the item.
+        //? if >=26.3 {
+        player.drop(dropped, true, Prediction.PREDICTED)
+        //?} else {
+        /*player.drop(dropped, false, true)
+        *///?}
         level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_DROP_CONTENTS, SoundSource.PLAYERS, 0.8f, 0.8f + level.random.nextFloat() * 0.4f)
     }
 

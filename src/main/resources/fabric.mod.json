@@ -31,6 +31,12 @@
         "adapter": "kotlin",
         "value": "vanillaatlas.VanillaAtlasFabricClient"
       }
+    ],
+    "fabric-datagen": [
+      {
+        "adapter": "kotlin",
+        "value": "vanillaatlas.datagen.VanillaAtlasDataGenerator"
+      }
     ]
   },
   "mixins": [

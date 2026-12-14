@@ -16,7 +16,11 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.sounds.SoundSource
 import net.minecraft.world.Difficulty
 import net.minecraft.world.entity.EntitySpawnReason
-import net.minecraft.world.entity.EntityTypes
+//? if >=26.2 {
+import net.minecraft.world.entity.EntityTypes.ENDERMITE
+//?} else {
+/*import net.minecraft.world.entity.EntityType.ENDERMITE
+*///?}
 import net.minecraft.world.entity.Relative
 import net.minecraft.world.flag.FeatureFlagSet
 import net.minecraft.world.item.ItemStack
@@ -121,7 +125,7 @@ object AtlasTeleport {
         val from = player.position()
         portalParticles(level, from)
         if (level.random.nextFloat() < ENDERMITE_CHANCE && level.isSpawningMonsters && level.difficulty != Difficulty.PEACEFUL) {
-            EntityTypes.ENDERMITE.create(level, EntitySpawnReason.TRIGGERED)?.let { endermite ->
+            ENDERMITE.create(level, EntitySpawnReason.TRIGGERED)?.let { endermite ->
                 endermite.snapTo(from.x, from.y, from.z, player.yRot, player.xRot)
                 level.addFreshEntity(endermite)
             }

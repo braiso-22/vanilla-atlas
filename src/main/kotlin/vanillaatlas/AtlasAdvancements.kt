@@ -2,7 +2,11 @@ package vanillaatlas
 
 import com.mojang.serialization.Codec
 import com.mojang.serialization.codecs.RecordCodecBuilder
+//? if >=26.2 {
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger
+//?} else {
+/*import net.minecraft.advancements.criterion.SimpleCriterionTrigger
+*///?}
 import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponents
 import net.minecraft.resources.Identifier
@@ -69,11 +73,27 @@ object AtlasAdvancements {
     }
 }
 
+//? if >=26.2 {
 typealias AnyTrigger = net.minecraft.advancements.triggers.CriterionTrigger<*>
+//?} else {
+/*typealias AnyTrigger = net.minecraft.advancements.CriterionTrigger<*>
+*///?}
+
+// The vanilla `player` condition of a trigger: a loot condition since 26.3, an entity predicate before.
+//? if >=26.3 {
+private typealias PlayerCondition = Holder<LootItemCondition>
+private val PLAYER_CONDITION_CODEC: Codec<PlayerCondition> = LootItemCondition.CODEC
+//?} else if >=26.2 {
+/*private typealias PlayerCondition = net.minecraft.advancements.predicates.ContextAwarePredicate
+private val PLAYER_CONDITION_CODEC: Codec<PlayerCondition> = net.minecraft.advancements.predicates.entity.EntityPredicate.ADVANCEMENT_CODEC
+*///?} else {
+/*private typealias PlayerCondition = net.minecraft.advancements.criterion.ContextAwarePredicate
+private val PLAYER_CONDITION_CODEC: Codec<PlayerCondition> = net.minecraft.advancements.criterion.EntityPredicate.ADVANCEMENT_CODEC
+*///?}
 
 /** A trigger with no conditions besides the vanilla `player` one. */
 class AtlasEventTrigger : SimpleCriterionTrigger<AtlasEventTrigger.Instance>() {
-    data class Instance(private val playerCondition: Optional<Holder<LootItemCondition>>) : SimpleInstance {
+    data class Instance(private val playerCondition: Optional<PlayerCondition>) : SimpleInstance {
         override fun player() = playerCondition
     }
 
@@ -84,7 +104,7 @@ class AtlasEventTrigger : SimpleCriterionTrigger<AtlasEventTrigger.Instance>() {
     private companion object {
         val CODEC: Codec<Instance> = RecordCodecBuilder.create { instance ->
             instance.group(
-                LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
+                PLAYER_CONDITION_CODEC.optionalFieldOf("player").forGetter(Instance::player),
             ).apply(instance, ::Instance)
         }
     }
@@ -97,7 +117,7 @@ class AtlasEventTrigger : SimpleCriterionTrigger<AtlasEventTrigger.Instance>() {
 class AtlasContentsTrigger : SimpleCriterionTrigger<AtlasContentsTrigger.Instance>() {
     /** Every condition given must hold; see [AtlasStats] for what each one counts. */
     data class Instance(
-        private val playerCondition: Optional<Holder<LootItemCondition>>,
+        private val playerCondition: Optional<PlayerCondition>,
         val emptyMaps: Optional<Int>,
         val square: Optional<Int>,
         val mapsInOneDimension: Optional<Int>,
@@ -122,7 +142,7 @@ class AtlasContentsTrigger : SimpleCriterionTrigger<AtlasContentsTrigger.Instanc
     private companion object {
         val CODEC: Codec<Instance> = RecordCodecBuilder.create { instance ->
             instance.group(
-                LootItemCondition.CODEC.optionalFieldOf("player").forGetter(Instance::player),
+                PLAYER_CONDITION_CODEC.optionalFieldOf("player").forGetter(Instance::player),
                 Codec.intRange(1, Int.MAX_VALUE).optionalFieldOf("empty_maps").forGetter(Instance::emptyMaps),
                 Codec.intRange(1, Int.MAX_VALUE).optionalFieldOf("square").forGetter(Instance::square),
                 Codec.intRange(1, Int.MAX_VALUE).optionalFieldOf("maps_in_one_dimension").forGetter(Instance::mapsInOneDimension),
@@ -194,9 +214,13 @@ object Destinations {
             MapDecorationTypes.PLAINS_VILLAGE, MapDecorationTypes.DESERT_VILLAGE, MapDecorationTypes.SAVANNA_VILLAGE,
             MapDecorationTypes.SNOWY_VILLAGE, MapDecorationTypes.TAIGA_VILLAGE,
             MapDecorationTypes.OCEAN_MONUMENT, MapDecorationTypes.WOODLAND_MANSION, MapDecorationTypes.TRIAL_CHAMBERS,
-            MapDecorationTypes.JUNGLE_TEMPLE, MapDecorationTypes.SWAMP_HUT, MapDecorationTypes.ANCIENT_CITY,
-            MapDecorationTypes.DESERT_PYRAMID, MapDecorationTypes.MINESHAFT, MapDecorationTypes.OCEAN_RUIN_WARM,
-            MapDecorationTypes.ABANDONED_CAMP, MapDecorationTypes.RED_X,
+            MapDecorationTypes.JUNGLE_TEMPLE, MapDecorationTypes.SWAMP_HUT,
+            // Explorer maps of these structures came in 26.3 (docs/requisitos/logros.md)
+            //? if >=26.3 {
+            MapDecorationTypes.ANCIENT_CITY, MapDecorationTypes.DESERT_PYRAMID, MapDecorationTypes.MINESHAFT,
+            MapDecorationTypes.OCEAN_RUIN_WARM, MapDecorationTypes.ABANDONED_CAMP,
+            //?}
+            MapDecorationTypes.RED_X,
         ).mapTo(LinkedHashSet()) { it.unwrapKey().orElseThrow() }
     }
 

@@ -98,7 +98,7 @@ data class AtlasContents(
         count <= 0 -> this
         stack.`is`(Items.MAP) -> copy(emptyMaps = emptyMaps + count)
         stack.`is`(Items.ENDER_PEARL) -> copy(enderPearls = enderPearls + count)
-        else -> copy(maps = maps + ItemStackTemplate.fromNonEmptyStack(stack, 1))
+        else -> copy(maps = maps + ItemStackTemplate.fromNonEmptyStack(stack.copyWithCount(1)))
     }
 
     /** Everything inside as item stacks, e.g. to drop it. */

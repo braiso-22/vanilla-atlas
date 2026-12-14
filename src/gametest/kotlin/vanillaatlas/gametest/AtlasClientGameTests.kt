@@ -60,7 +60,7 @@ class AtlasClientGameTests : FabricClientGameTest {
             // Right click 40 blocks east of the player, in window pixels.
             val start = context.computeOnClient<Pair<Double, Double>, RuntimeException> { it.player!!.x to it.player!!.z }
             val (x, y) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
-                val (gx, gy) = (mc.gui.screen() as AtlasScreen).mosaicPos(start.first + 40, start.second)
+                val (gx, gy) = (mc.currentScreen as AtlasScreen).mosaicPos(start.first + 40, start.second)
                 val scale = mc.window.guiScale.toDouble()
                 (gx + 0.5) * scale to (gy + 0.5) * scale
             }
@@ -69,14 +69,14 @@ class AtlasClientGameTests : FabricClientGameTest {
             context.input.pressMouse(InputConstants.MOUSE_BUTTON_RIGHT)
             context.waitTicks(2)
             context.takeScreenshot("atlas-teleport-picked")
-            val target = context.computeOnClient<Pair<Int, Int>?, RuntimeException> { (it.gui.screen() as AtlasScreen).teleportTarget }
+            val target = context.computeOnClient<Pair<Int, Int>?, RuntimeException> { (it.currentScreen as AtlasScreen).teleportTarget }
             checkNotNull(target) { "a right click on a discovered place picks it" }
             check(Math.abs(target.first - (start.first + 40)) <= 2 && Math.abs(target.second - start.second) <= 2) {
                 "picked $target, 40 blocks east of $start"
             }
 
             val (bx, by) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
-                val (gx, gy) = (mc.gui.screen() as AtlasScreen).teleportButtonCentre
+                val (gx, gy) = (mc.currentScreen as AtlasScreen).teleportButtonCentre
                 val scale = mc.window.guiScale.toDouble()
                 gx * scale to gy * scale
             }
@@ -122,7 +122,7 @@ class AtlasClientGameTests : FabricClientGameTest {
 
             // Click the first map (north-west), in window pixels.
             val (x, y) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
-                val (cx, cy) = (mc.gui.screen() as AtlasScreen).mapCellCenter(0)
+                val (cx, cy) = (mc.currentScreen as AtlasScreen).mapCellCenter(0)
                 val scale = mc.window.guiScale.toDouble()
                 cx * scale to cy * scale
             }
@@ -153,7 +153,7 @@ class AtlasClientGameTests : FabricClientGameTest {
             context.clickScreenButton("gui.vanilla_atlas.mode.list")
             context.waitTicks(5)
             context.takeScreenshot("atlas-screen-mosaic")
-            val before = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
+            val before = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.currentScreen as AtlasScreen).viewCentre }
             context.input.setCursorPos(x, y + 40)
             context.waitTick()
             context.input.holdMouse(InputConstants.MOUSE_BUTTON_LEFT)
@@ -163,12 +163,12 @@ class AtlasClientGameTests : FabricClientGameTest {
             context.input.releaseMouse(InputConstants.MOUSE_BUTTON_LEFT)
             context.waitTicks(5)
             context.takeScreenshot("atlas-screen-mosaic-dragged")
-            val after = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.gui.screen() as AtlasScreen).viewCentre }
+            val after = context.computeOnClient<Pair<Double, Double>, RuntimeException> { (it.currentScreen as AtlasScreen).viewCentre }
             check(after.first < before.first && after.second == before.second) { "dragging right moves the view west: $before -> $after" }
 
             // The mouse wheel zooms, keeping the block under the mouse in place.
             fun view() = context.computeOnClient<Triple<Int, Double, Double>, RuntimeException> {
-                val screen = it.gui.screen() as AtlasScreen
+                val screen = it.currentScreen as AtlasScreen
                 Triple(screen.zoom, screen.viewCentre.first, screen.viewCentre.second)
             }
             val (zoomBefore, xBefore, zBefore) = view()

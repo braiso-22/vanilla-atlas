@@ -82,6 +82,8 @@ of the atlas and use them as usual.
 
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
+| 26.1 | yes | yes |
+| 26.2 | yes | yes |
 | 26.3 | yes | yes |
 | 26.4 | yes | yes |
 
@@ -99,6 +101,8 @@ if missing).
 
 | Minecraft | Fabric | NeoForge |
 |---|---|---|
+| 26.1 | yes | yes |
+| 26.2 | yes | yes |
 | 26.3 | yes | yes |
 | 26.4 | yes | yes |
 
