@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Brings the shared parts of the template (https://github.com/braiso-22/minecraft-mod-template)
-# into this mod: build scripts, workflows, scripts, DomainRuleTest, docs/requisitos/plantilla.md and
+# into this mod: build scripts, workflows, scripts, DomainRuleTest, the client tests' ClientCompat,
+# docs/requisitos/plantilla.md and
 # the common block of CLAUDE.md (between `<!-- plantilla:inicio -->` and `<!-- plantilla:fin -->`).
 # Everything else (stonecutter.properties.toml, src/, the rest of CLAUDE.md and docs/) is the mod's.
 #
@@ -8,6 +9,8 @@
 #
 #   scripts/sync-template.sh                 # from GitHub
 #   scripts/sync-template.sh ../plantilla    # from a local checkout of the template
+# Read whole before running (the braces and the final exit): the script copies itself over.
+{
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,7 +18,8 @@ source=${1:-https://github.com/braiso-22/minecraft-mod-template.git}
 begin='<!-- plantilla:inicio -->'
 end='<!-- plantilla:fin -->'
 
-# Shared files, as paths in the template. DomainRuleTest is copied to this mod's package.
+# Shared files, as paths in the template. DomainRuleTest and the client tests' ClientCompat are
+# copied to this mod's package.
 shared=(
     settings.gradle.kts
     stonecutter.gradle.kts
@@ -69,6 +73,10 @@ rule_dir="src/test/kotlin/${package//.//}/domain"
 mkdir -p "$rule_dir"
 sed "s/^package $template_package\.domain$/package $package.domain/" \
     "$tmp/src/test/kotlin/$template_package/domain/DomainRuleTest.kt" > "$rule_dir/DomainRuleTest.kt"
+gametest_dir="src/gametest/kotlin/${package//.//}/gametest"
+mkdir -p "$gametest_dir"
+sed "s/^package $template_package\.gametest$/package $package.gametest/" \
+    "$tmp/src/gametest/kotlin/$template_package/gametest/ClientCompat.kt" > "$gametest_dir/ClientCompat.kt"
 
 # The common block of CLAUDE.md, from the template, in place of this mod's
 awk -v begin="$begin" -v end="$end" -v block="$tmp/CLAUDE.md" '
@@ -98,3 +106,5 @@ git commit --quiet -m "Sync with the template ($revision)"
 git --no-pager show --stat --format='%s' HEAD
 echo
 echo "On branch $branch. Review it, run ./gradlew build, then merge or open a pull request."
+exit
+}

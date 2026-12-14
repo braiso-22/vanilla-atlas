@@ -8,7 +8,7 @@ Minecraft mod (Fabric + NeoForge) in Kotlin, made from the template
 
 ## Template
 
-- Shared files (build scripts, workflows, `scripts/`, `DomainRuleTest`,
+- Shared files (build scripts, workflows, `scripts/`, `DomainRuleTest`, `ClientCompat.kt`,
   `docs/requisitos/plantilla.md`, this block) come from the template: change them there, then run
   `scripts/sync-template.sh` in each mod. The list is in that script.
 - Everything specific to the mod lives in `stonecutter.properties.toml` (id, name, package,
@@ -57,6 +57,8 @@ Minecraft mod (Fabric + NeoForge) in Kotlin, made from the template
 - Client game tests (`:<version>-fabric:runClientGameTest`, same folder): a real client driven with
   key bindings, for what needs client and server together (creative mode, prediction, screens).
   They open a game window, so `build` does not run them: run them when touching those areas.
+  Fabric's test input clicks without modifiers, so shift-click with `context.shiftClick()`
+  (`ClientCompat.kt`, shared), not by holding Shift; holding the sneak key is fine for sneaking.
 - Before fixing a bug, write the test that reproduces it and see it fail.
 - Since 26.x, mouse buttons and keys are not GLFW codes: use `InputConstants`
   (`MOUSE_BUTTON_LEFT` is 1, `KEY_ESCAPE` is 41), in the mod and in client tests.
