@@ -14,3 +14,6 @@ videos/
 
 # Local secrets (Modrinth token)
 .config/
+
+# Cache of Fabric data generation (the generated files are committed)
+src/generated/*/.cache/

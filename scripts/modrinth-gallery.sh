@@ -5,9 +5,12 @@
 # MODRINTH_TOKEN. DRY_RUN=1 only prints what it would do.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# A mod without images yet keeps whatever the gallery has
+[ -s docs/media/gallery.tsv ] || { echo "docs/media/gallery.tsv is empty: gallery left as it is"; exit 0; }
 project=$(sed -n 's/^publish\.modrinth_id *= *"\(.*\)"/\1/p' stonecutter.properties.toml)
 api="https://api.modrinth.com/v2/project/$project"
-agent="User-Agent: braiso-22/vanilla-atlas (github.com/braiso-22/vanilla-atlas)"
+repo=$(scripts/github-repo.sh)
+agent="User-Agent: $repo (github.com/$repo)"
 dry=${DRY_RUN:-}
 uri() { jq -rn --arg v "$1" '$v | @uri'; }
 

@@ -1,17 +1,16 @@
-package vanillaatlas
+package vanillaatlas.domain
 
-import net.minecraft.world.level.saveddata.maps.MapId
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
 
 /**
- * Picks which of the atlas's maps to show at a position. Pure, so it can be unit tested.
+ * Picks which of the atlas's maps to show at a position. `Id` identifies a map (Minecraft's `MapId`).
  * Rules: docs/requisitos/escalas.md and docs/requisitos/aspecto-en-mano.md.
  */
 object MapSelection {
     /** A map of the current dimension, as the selection needs to know it. */
-    data class Candidate(val id: MapId, val centerX: Int, val centerZ: Int, val scale: Int) {
+    data class Candidate<Id>(val id: Id, val centerX: Int, val centerZ: Int, val scale: Int) {
         /** Side of the square the map covers, in blocks. */
         private val size: Int get() = 128 shl scale
 
@@ -36,7 +35,7 @@ object MapSelection {
      * @param shown the map shown right now, kept among equals so it does not flicker
      * @return the map to show, or null when there is none
      */
-    fun select(candidates: List<Candidate>, x: Double, z: Double, defaultScale: Int, shown: MapId?): MapId? {
+    fun <Id> select(candidates: List<Candidate<Id>>, x: Double, z: Double, defaultScale: Int, shown: Id?): Id? {
         if (candidates.isEmpty()) return null
 
         val covering = candidates.filter { it.covers(x, z) }

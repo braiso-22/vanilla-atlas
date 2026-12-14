@@ -1,3 +1,4 @@
+// Shared by every mod made from the template (scripts/sync-template.sh): change it in the template.
 import dev.kikugie.stonecutter.controller.task.StonecutterTaskMutexService
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -28,6 +29,9 @@ repositories {
 dependencies {
     implementation("thedarkcolour:kotlinforforge-neoforge:${sc.properties["deps.kotlin_for_forge"]}")
 }
+
+// Generated resources of this Minecraft drop, written by Fabric's datagen (see build.fabric.gradle.kts)
+sourceSets.main { resources.srcDir(rootProject.file("src/generated/${sc.current.project.substringBefore('-')}")) }
 
 neoForge {
     version = sc.properties["deps.neo_loader"]
@@ -83,7 +87,7 @@ tasks {
         val mixinJava = "JAVA_${requiredJava.majorVersion}"
         filesMatching("*.mixins.json") { expand("java" to mixinJava) }
 
-        exclude("fabric.mod.json", "*.ct")
+        exclude("fabric.mod.json", "*.ct", ".cache/**")
     }
 
     // Lets the dev server read console commands, as Loom does on Fabric
