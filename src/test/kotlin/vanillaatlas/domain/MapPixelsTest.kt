@@ -54,6 +54,13 @@ class MapPixelsTest {
     }
 
     @Test
+    fun aMadeUpButtonIdIsNoPixelRatherThanAnError() {
+        // The most negative ids would decode to a map id beyond MAX_MAP_ID.
+        assertNull(Pixel.fromButton(Int.MIN_VALUE))
+        assertNull(Pixel.fromButton(-1 - (Pixel.MAX_MAP_ID + 1) * 128 * 128))
+    }
+
+    @Test
     fun onlyPixelsOfTheMap() {
         assertThrows(IllegalArgumentException::class.java) { Pixel(0, 128, 0) }
         assertThrows(IllegalArgumentException::class.java) { Pixel(Pixel.MAX_MAP_ID + 1, 0, 0) }

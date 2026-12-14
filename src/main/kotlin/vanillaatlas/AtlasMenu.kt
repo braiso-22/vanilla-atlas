@@ -12,6 +12,7 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import net.minecraft.world.level.saveddata.maps.MapId
+import vanillaatlas.domain.AtlasButton
 
 /**
  * The atlas screen's menu: the held atlas, slots for its empty maps and its ender pearls, and
@@ -58,22 +59,16 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
     override fun stillValid(player: Player): Boolean = atlas.`is`(ModContent.ATLAS) && atlas.count == 1
 
     override fun clickMenuButton(player: Player, buttonId: Int): Boolean {
-        when {
-            buttonId < 0 -> {
+        when (val button = AtlasButton.of(buttonId)) {
+            is AtlasButton.Travel -> {
                 // Only the server travels; the client learns the result from the synced atlas.
                 if (player !is ServerPlayer) return true
-                val target = AtlasTeleport.Target.fromButton(buttonId) ?: return false
-                return AtlasTeleport.travel(player, this, target)
+                return AtlasTeleport.travel(player, this, AtlasTeleport.Target.of(button.pixel))
             }
-            buttonId in SCALE_BUTTONS -> setContents(contents.copy(defaultScale = buttonId - SCALE_BUTTONS.first))
-            buttonId == MODE_LIST_BUTTON -> setContents(contents.copy(lastMode = AtlasContents.MODE_LIST))
-            buttonId == MODE_MOSAIC_BUTTON -> setContents(contents.copy(lastMode = AtlasContents.MODE_MOSAIC))
-            buttonId >= TAKE_MAP_BUTTONS -> {
-                val mapId = MapId((buttonId - TAKE_MAP_BUTTONS) / 2)
-                val toInventory = (buttonId - TAKE_MAP_BUTTONS) % 2 == 1
-                return takeMap(mapId, toInventory)
-            }
-            else -> return false
+            is AtlasButton.Scale -> setContents(contents.copy(defaultScale = button.scale))
+            is AtlasButton.Mode -> setContents(contents.copy(lastMode = button.mode))
+            is AtlasButton.TakeMap -> return takeMap(MapId(button.mapId), button.toInventory)
+            null -> return false
         }
         return true
     }
@@ -195,13 +190,9 @@ class AtlasMenu(containerId: Int, private val inventory: Inventory, val hand: In
         const val INVENTORY_Y = 137
         const val HOTBAR_Y = 195
 
-        // Button ids sent by the screen.
-        val SCALE_BUTTONS = 0..AtlasContents.MAX_SCALE
-        const val MODE_LIST_BUTTON = 10
-        const val MODE_MOSAIC_BUTTON = 11
-        const val TAKE_MAP_BUTTONS = 1000
-
-        fun takeMapButton(mapId: MapId, toInventory: Boolean) = TAKE_MAP_BUTTONS + mapId.id * 2 + if (toInventory) 1 else 0
+        /** The button id taking map [mapId] out; null if the id is too big for a button. */
+        fun takeMapButton(mapId: MapId, toInventory: Boolean): Int? =
+            if (mapId.id in 0..AtlasButton.TakeMap.MAX_MAP_ID) AtlasButton.TakeMap(mapId.id, toInventory).id else null
 
         /** The atlas in the main hand wins, as it is used first. */
         fun handHoldingAtlas(player: Player): InteractionHand =

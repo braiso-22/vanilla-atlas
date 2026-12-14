@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.saveddata.maps.MapId
 import vanillaatlas.domain.MapPixels
+import vanillaatlas.domain.AtlasButton
 
 /**
  * The atlas screen, in two modes. «Ver los mapas»: the atlas's maps of one scale and dimension,
@@ -74,7 +75,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
                 .build(),
         )
         scaleButtons.clear()
-        for (scale in AtlasMenu.SCALE_BUTTONS) {
+        for (scale in 0..AtlasContents.MAX_SCALE) {
             scaleButtons += addRenderableWidget(
                 Button.builder(Component.literal("1:${1 shl scale}")) { selectScale(scale) }
                     .bounds(leftPos + GRID_X + scale * SCALE_BUTTON_WIDTH, topPos + SCALE_BUTTONS_Y, SCALE_BUTTON_WIDTH, 14)
@@ -156,7 +157,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         Component.translatable(if (mosaic) "gui.vanilla_atlas.mode.mosaic" else "gui.vanilla_atlas.mode.list")
 
     private fun toggleMode() {
-        clickButton(if (mosaic) AtlasMenu.MODE_LIST_BUTTON else AtlasMenu.MODE_MOSAIC_BUTTON)
+        clickButton(AtlasButton.Mode(if (mosaic) AtlasContents.MODE_LIST else AtlasContents.MODE_MOSAIC).id)
         modeButton.message = modeName()
         pendingTarget = null
     }
@@ -175,7 +176,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
     }
 
     private fun selectScale(scale: Int) {
-        clickButton(AtlasMenu.SCALE_BUTTONS.first + scale)
+        clickButton(AtlasButton.Scale(scale).id)
         scrollRow = 0
         updateScaleButtons()
     }
@@ -244,7 +245,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         val left = event.button() == InputConstants.MOUSE_BUTTON_LEFT
         val takes = left || event.button() == InputConstants.MOUSE_BUTTON_RIGHT
         if (takes) mapAt(event.x(), event.y())?.let { map ->
-            clickButton(AtlasMenu.takeMapButton(map.id, toInventory = event.hasShiftDown()))
+            AtlasMenu.takeMapButton(map.id, toInventory = event.hasShiftDown())?.let(::clickButton)
             return true
         }
         // The travel button lies over the map: let it take its click.
