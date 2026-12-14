@@ -225,13 +225,13 @@ class AtlasVideos(private val context: ClientGameTestContext, private val frames
         click()
         record(15)
         val place = context.computeOnClient<Pair<Int, Int>, RuntimeException> {
-            (it.gui.screen() as AtlasScreen).mosaicPos(target.first + 0.5, target.second + 0.5)
+            (it.currentScreen as AtlasScreen).mosaicPos(target.first + 0.5, target.second + 0.5)
         }
         moveTo(place, 25)
         record(5)
         rightClick()
         record(25) // the cross and its coordinates
-        val button = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.gui.screen() as AtlasScreen).teleportButtonCentre }
+        val button = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.currentScreen as AtlasScreen).teleportButtonCentre }
         moveTo(button, 20)
         record(10)
         click()
@@ -337,9 +337,9 @@ class AtlasVideos(private val context: ClientGameTestContext, private val frames
 
     private fun inventorySlot(index: Int) = inventoryPos(8 + index % 9 * 18 + 8, 84 + (index / 9 - 1) * 18 + 8)
 
-    private fun atlasPos(x: Int, y: Int) = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.gui.screen() as AtlasScreen).screenPos(x, y) }
+    private fun atlasPos(x: Int, y: Int) = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.currentScreen as AtlasScreen).screenPos(x, y) }
 
-    private fun atlasCell(index: Int) = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.gui.screen() as AtlasScreen).mapCellCenter(index) }
+    private fun atlasCell(index: Int) = context.computeOnClient<Pair<Int, Int>, RuntimeException> { (it.currentScreen as AtlasScreen).mapCellCenter(index) }
 
     /** Draws an arrow pointer over every screen, where the mouse is. */
     private fun drawPointerInScreens() {

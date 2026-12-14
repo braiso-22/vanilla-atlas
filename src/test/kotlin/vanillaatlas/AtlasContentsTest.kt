@@ -26,7 +26,11 @@ class AtlasContentsTest {
             SharedConstants.tryDetectVersion()
             Bootstrap.bootStrap()
             // Since 26.1 item components are bound when world data loads; do it by hand here.
+            //? if >=26.3 {
             BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createWorldLookup()).forEach { it.apply() }
+            //?} else {
+            /*BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(VanillaRegistries.createLookup()).forEach { it.apply() }
+            *///?}
         }
     }
 

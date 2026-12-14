@@ -106,6 +106,15 @@ están en «Nombres y textos».
   bolsillo», tipo `task`, sin recompensa, con el icono de la perla de ender. Trigger propio
   `vanilla_atlas:travelled`.
 
+### Versiones anteriores a 26.3
+
+- 2026-12-14: en **26.1 y 26.2** no hay mapas de destino de ciudad antigua, pirámide del
+  desierto, mina abandonada, ruinas oceánicas cálidas ni campamento abandonado (llegaron en
+  26.3). Ahí «Guía de viajes» pide los **11 tipos** que existen; el test que compara la lista
+  con los mapas del juego lo comprueba en cada versión.
+- 2026-12-14: la receta del atlas y su logro de desbloqueo se generan por versión (datagen de
+  Fabric en `src/generated/<versión>/`): el formato del logro cambia en 26.3.
+
 ## Abierto
 
 - Nada por ahora.
