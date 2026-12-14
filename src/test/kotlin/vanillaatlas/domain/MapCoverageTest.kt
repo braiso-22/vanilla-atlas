@@ -1,39 +1,26 @@
-package vanillaatlas
+package vanillaatlas.domain
 
 //? if fabric {
-import net.minecraft.SharedConstants
-import net.minecraft.server.Bootstrap
-import net.minecraft.world.level.Level
-import net.minecraft.world.level.saveddata.maps.MapId
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 
 // The coverage advancements (docs/requisitos/logros.md). Runs only on Fabric, see AtlasContentsTest.
 class MapCoverageTest {
-    companion object {
-        @JvmStatic
-        @BeforeAll
-        fun bootstrap() {
-            SharedConstants.tryDetectVersion()
-            Bootstrap.bootStrap()
-        }
-    }
-
-    private var nextId = 0
+    private val overworld = "overworld"
+    private val nether = "nether"
 
     /** A map at cell (x, z) of the vanilla grid of [scale], centred as vanilla centres it. */
-    private fun map(x: Int, z: Int, scale: Int = 0, dimension: net.minecraft.resources.ResourceKey<Level> = Level.OVERWORLD): MapInfo {
+    private fun map(x: Int, z: Int, scale: Int = 0, dimension: String = overworld): MapArea<String> {
         val size = 128 shl scale
-        return MapInfo(MapId(nextId++), x * size + size / 2 - 64, z * size + size / 2 - 64, scale, dimension)
+        return MapArea(x * size + size / 2 - 64, z * size + size / 2 - 64, scale, dimension)
     }
 
-    private fun square(side: Int, fromX: Int = 0, fromZ: Int = 0, scale: Int = 0, dimension: net.minecraft.resources.ResourceKey<Level> = Level.OVERWORLD) =
+    private fun square(side: Int, fromX: Int = 0, fromZ: Int = 0, scale: Int = 0, dimension: String = overworld) =
         (0 until side).flatMap { x -> (0 until side).map { z -> map(fromX + x, fromZ + z, scale, dimension) } }
 
     @Test
     fun noMapsNoSquare() {
-        assertEquals(0, MapCoverage.largestSquare(emptyList()))
+        assertEquals(0, MapCoverage.largestSquare(emptyList<MapArea<String>>()))
     }
 
     @Test
@@ -58,7 +45,7 @@ class MapCoverageTest {
     fun onlyMapsOfOneScaleAndDimensionMakeASquare() {
         val mixedScales = square(3).map { if (it.centerX == 128 && it.centerZ == 128) map(1, 1, scale = 1) else it }
         assertEquals(1, MapCoverage.largestSquare(mixedScales))
-        val mixedDimensions = square(3).map { if (it.centerX == 128 && it.centerZ == 128) it.copy(dimension = Level.NETHER) else it }
+        val mixedDimensions = square(3).map { if (it.centerX == 128 && it.centerZ == 128) it.copy(dimension = nether) else it }
         assertEquals(1, MapCoverage.largestSquare(mixedDimensions))
         assertEquals(3, MapCoverage.largestSquare(square(3, scale = 2)))
     }
@@ -67,13 +54,13 @@ class MapCoverageTest {
     fun duplicatesCountOnce() {
         val maps = square(8)
         assertEquals(64, MapCoverage.mostMapsInOneDimension(maps))
-        val withDuplicate = maps.dropLast(1) + maps.first().copy(id = MapId(nextId++))
+        val withDuplicate = maps.dropLast(1) + maps.first() // a copy of the first map
         assertEquals(63, MapCoverage.mostMapsInOneDimension(withDuplicate))
     }
 
     @Test
     fun countsTheDimensionWithMostMaps() {
-        val maps = square(4) + square(3, dimension = Level.NETHER) + square(2, scale = 1)
+        val maps = square(4) + square(3, dimension = nether) + square(2, scale = 1)
         assertEquals(16 + 4, MapCoverage.mostMapsInOneDimension(maps))
     }
 }

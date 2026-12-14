@@ -34,6 +34,7 @@ import net.minecraft.world.level.levelgen.Heightmap
 import net.minecraft.world.level.portal.TeleportTransition
 import net.minecraft.world.level.saveddata.maps.MapId
 import net.minecraft.world.phys.Vec3
+import vanillaatlas.domain.MapPixels
 
 /**
  * Travelling with the atlas: one ender pearl takes the player to a discovered pixel of one of
@@ -65,31 +66,19 @@ object AtlasTeleport {
 
     fun isAllowed(level: ServerLevel): Boolean = level.gameRules.get(RULE)
 
-    /** A map pixel the client asked to travel to; packed into one menu button id. */
+    /** A map pixel the client asked to travel to; packed into one menu button id, see [MapPixels.Pixel]. */
     data class Target(val mapId: MapId, val pixelX: Int, val pixelZ: Int) {
-        init {
-            require(pixelX in 0 until 128 && pixelZ in 0 until 128)
-        }
+        private val pixel = MapPixels.Pixel(mapId.id, pixelX, pixelZ)
 
-        /** Negative, so it never clashes with the menu's other buttons. */
-        fun toButton(): Int = -1 - (mapId.id * 128 * 128 + pixelZ * 128 + pixelX)
+        fun toButton(): Int = pixel.toButton()
 
         companion object {
-            fun fromButton(buttonId: Int): Target? {
-                if (buttonId >= 0) return null
-                val packed = -1 - buttonId
-                return Target(MapId(packed / (128 * 128)), packed % 128, packed / 128 % 128)
-            }
+            fun fromButton(buttonId: Int): Target? =
+                MapPixels.Pixel.fromButton(buttonId)?.let { Target(MapId(it.mapId), it.x, it.z) }
 
             /** Map ids beyond this do not fit in a button id; such atlases cannot travel to them. */
-            const val MAX_MAP_ID = Int.MAX_VALUE / (128 * 128) - 1
+            const val MAX_MAP_ID = MapPixels.Pixel.MAX_MAP_ID
         }
-    }
-
-    /** The block in the middle of a map pixel. */
-    fun blockOf(centerX: Int, centerZ: Int, scale: Int, pixelX: Int, pixelZ: Int): Pair<Int, Int> {
-        val size = 1 shl scale
-        return centerX - 64 * size + pixelX * size + size / 2 to centerZ - 64 * size + pixelZ * size + size / 2
     }
 
     /**
@@ -107,7 +96,7 @@ object AtlasTeleport {
             contents.contains(target.mapId) &&
             data != null && data.dimension == level.dimension() &&
             data.colors[target.pixelX + target.pixelZ * 128].toInt() != 0 // 0: not discovered yet
-        val (x, z) = if (ok) blockOf(data.centerX, data.centerZ, data.scale.toInt(), target.pixelX, target.pixelZ) else 0 to 0
+        val (x, z) = if (ok) MapPixels.blockOf(data.centerX, data.centerZ, data.scale.toInt(), target.pixelX, target.pixelZ) else 0 to 0
         val landing = if (ok) safeSpotNear(level, x, z) else null
         if (landing == null) {
             player.playSound(SoundEvents.BUNDLE_INSERT_FAIL, 1.0f, 1.0f)

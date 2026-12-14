@@ -18,6 +18,7 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.saveddata.maps.MapId
+import vanillaatlas.domain.MapPixels
 
 /**
  * The atlas screen, in two modes. «Ver los mapas»: the atlas's maps of one scale and dimension,
@@ -115,10 +116,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
             .filter { it.dimension == dimension && it.id.id <= AtlasTeleport.Target.MAX_MAP_ID }
             .sortedWith(compareBy<MapInfo> { it.scale != scale }.thenBy { it.scale })
         for (map in maps) {
-            val size = 1 shl map.scale
-            val pixelX = Math.floorDiv(blockX - (map.centerX - 64 * size), size)
-            val pixelZ = Math.floorDiv(blockZ - (map.centerZ - 64 * size), size)
-            if (pixelX !in 0 until 128 || pixelZ !in 0 until 128) continue
+            val (pixelX, pixelZ) = MapPixels.pixelAt(map.centerX, map.centerZ, map.scale, blockX, blockZ) ?: continue
             val data = minecraft.level!!.getMapData(map.id) ?: continue
             if (data.colors[pixelX + pixelZ * 128].toInt() == 0) continue // not discovered
             return AtlasTeleport.Target(map.id, pixelX, pixelZ)
@@ -133,7 +131,7 @@ class AtlasScreen(menu: AtlasMenu, inventory: Inventory, title: Component) :
         pendingTarget = target
         if (target != null) {
             val map = menu.contents.mapInfos.first { it.id == target.mapId }
-            pendingBlock = AtlasTeleport.blockOf(map.centerX, map.centerZ, map.scale, target.pixelX, target.pixelZ)
+            pendingBlock = MapPixels.blockOf(map.centerX, map.centerZ, map.scale, target.pixelX, target.pixelZ)
         }
     }
 

@@ -21,6 +21,8 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationType
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition
 import java.util.Optional
+import vanillaatlas.domain.MapArea
+import vanillaatlas.domain.MapCoverage
 
 /**
  * The triggers behind the mod's advancements (docs/requisitos/logros.md). The advancements
@@ -158,49 +160,15 @@ class AtlasStats(private val contents: AtlasContents, infos: () -> List<MapInfo>
 
     val emptyMaps: Int get() = contents.emptyMaps
 
+    private val areas by lazy { this.infos.map { MapArea(it.centerX, it.centerZ, it.scale, it.dimension) } }
+
     /** Side of the biggest square of maps, see [MapCoverage.largestSquare]. */
-    val largestSquare: Int by lazy { MapCoverage.largestSquare(this.infos) }
+    val largestSquare: Int by lazy { MapCoverage.largestSquare(areas) }
 
     /** See [MapCoverage.mostMapsInOneDimension]. */
-    val mostMapsInOneDimension: Int by lazy { MapCoverage.mostMapsInOneDimension(this.infos) }
+    val mostMapsInOneDimension: Int by lazy { MapCoverage.mostMapsInOneDimension(areas) }
 
     val hasEveryDestination: Boolean by lazy { Destinations.missingFrom(contents.maps).isEmpty() }
-}
-
-/** Where maps are on the vanilla map grid, for the coverage advancements. */
-object MapCoverage {
-    private data class Cell(val dimension: ResourceKey<Level>, val scale: Int, val x: Int, val z: Int)
-
-    /**
-     * Each map's place on the grid of its scale. Vanilla centres a map at
-     * `floor((x + 64) / size) * size + size / 2 - 64`, so the cell is `floor((centre + 64) / size)`.
-     * Duplicates (same place, scale and dimension) are one cell.
-     */
-    private fun cells(infos: List<MapInfo>): Set<Cell> = infos.mapTo(HashSet()) { info ->
-        val size = 128 shl info.scale
-        Cell(info.dimension, info.scale, Math.floorDiv(info.centerX + 64, size), Math.floorDiv(info.centerZ + 64, size))
-    }
-
-    /** Side of the biggest N×N square of maps side by side, of one scale and one dimension. */
-    fun largestSquare(infos: List<MapInfo>): Int {
-        // Side of the biggest square ending at each cell (its corner of highest x and z).
-        val side = HashMap<Cell, Int>()
-        var largest = 0
-        for (cell in cells(infos).sortedWith(compareBy({ it.x }, { it.z }))) {
-            val behind = minOf(
-                side[cell.copy(x = cell.x - 1)] ?: 0,
-                side[cell.copy(z = cell.z - 1)] ?: 0,
-                side[cell.copy(x = cell.x - 1, z = cell.z - 1)] ?: 0,
-            )
-            side[cell] = behind + 1
-            largest = maxOf(largest, behind + 1)
-        }
-        return largest
-    }
-
-    /** Different maps (duplicates once) of the dimension with most of them. */
-    fun mostMapsInOneDimension(infos: List<MapInfo>): Int =
-        cells(infos).groupingBy { it.dimension }.eachCount().values.maxOrNull() ?: 0
 }
 
 /**
