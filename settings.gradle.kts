@@ -1,3 +1,5 @@
+// Shared by every mod made from the template (scripts/sync-template.sh): mod-specific values live
+// in stonecutter.properties.toml.
 pluginManagement {
     repositories {
         mavenCentral()
@@ -23,19 +25,23 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
+val modProperties = file("stonecutter.properties.toml").readText()
+fun property(key: String): String = Regex("""(?m)^${Regex.escape(key)} *= *"(.*)"""").find(modProperties)
+    ?.groupValues?.get(1) ?: error("stonecutter.properties.toml has no $key")
+
 stonecutter {
     create(rootProject) {
-        /**
-         * Creates `versions/{project}-{loader}` subprojects, each built by `build.{loader}.gradle.kts`.
-         */
-        fun match(project: String, vararg loaders: String, version: String = project) {
-            for (loader in loaders) version("$project-$loader", version).buildscript("build.$loader.gradle.kts")
+        // One `versions/{minecraft}-{loader}` subproject per `[fabric."<minecraft>"]` or
+        // `[neoforge."<minecraft>"]` table, built by `build.{loader}.gradle.kts`. A table can set
+        // `mod.mc_build` to build against another release than its name (e.g. a later patch).
+        val tables = Regex("""(?m)^\[(fabric|neoforge)\."([^"]+)"]((?:\n(?!\[).*)*)""").findAll(modProperties)
+        for (table in tables) {
+            val (loader, minecraft, body) = table.destructured
+            val build = Regex("""(?m)^mod\.mc_build *= *"(.*)"""").find(body)?.groupValues?.get(1) ?: minecraft
+            version("$minecraft-$loader", build).buildscript("build.$loader.gradle.kts")
         }
-
-        match("26.3", "fabric", "neoforge")
-        match("26.4", "fabric", "neoforge")
-        vcsVersion = "26.3-fabric"
+        vcsVersion = property("mod.vcs_version")
     }
 }
 
-rootProject.name = "Vanilla Atlas"
+rootProject.name = property("mod.name")

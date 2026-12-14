@@ -1,3 +1,4 @@
+// Shared by every mod made from the template (scripts/sync-template.sh): change it in the template.
 plugins {
     kotlin("jvm") apply false
 }

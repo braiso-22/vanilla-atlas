@@ -1,3 +1,4 @@
+# Shared by every mod made from the template (scripts/sync-template.sh): change it in the template.
 # Builds and tests every push and pull request. On `main`, when `mod.version` has no `v<version>`
 # tag yet, it also releases that version: Fabric and NeoForge jars to Modrinth (with the README as the project
 # description), then the tag and a GitHub release. See «Releasing» in the README.
@@ -66,6 +67,8 @@ jobs:
           version=$(sed -n 's/^mod\.version *= *"\(.*\)"/\1/p' stonecutter.properties.toml)
           project=$(sed -n 's/^publish\.modrinth_id *= *"\(.*\)"/\1/p' stonecutter.properties.toml)
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "id=$(sed -n 's/^mod\.id *= *"\(.*\)"/\1/p' stonecutter.properties.toml)" >> "$GITHUB_OUTPUT"
+          echo "name=$(sed -n 's/^mod\.name *= *"\(.*\)"/\1/p' stonecutter.properties.toml)" >> "$GITHUB_OUTPUT"
           if git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
             echo "v$version is already released"
           elif [ -z "$project" ] || [ -z "$MODRINTH_TOKEN" ]; then
@@ -89,6 +92,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
+          MOD_ID: ${{ steps.version.outputs.id }}
+          MOD_NAME: ${{ steps.version.outputs.name }}
         run: |
           awk -v header="## $VERSION" '$0 == header { found = 1; next } found && /^## / { exit } found' \
             CHANGELOG.md > "$RUNNER_TEMP/notes.md"
@@ -96,6 +101,6 @@ jobs:
           case "$VERSION" in *-alpha* | *-beta*) prerelease="--prerelease" ;; esac
           gh release create "v$VERSION" $prerelease \
             --target "$GITHUB_SHA" \
-            --title "Vanilla Atlas $VERSION" \
+            --title "$MOD_NAME $VERSION" \
             --notes-file "$RUNNER_TEMP/notes.md" \
-            versions/*/build/libs/vanilla_atlas-*-"$VERSION"+*.jar
+            versions/*/build/libs/"$MOD_ID"-*-"$VERSION"+*.jar

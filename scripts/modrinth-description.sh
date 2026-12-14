@@ -4,8 +4,9 @@
 # (build.fabric.gradle.kts) and by .github/workflows/modrinth-description.yml when the README changes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-github="https://github.com/braiso-22/vanilla-atlas"
-raw="https://raw.githubusercontent.com/braiso-22/vanilla-atlas/main"
+repo=$(scripts/github-repo.sh)
+github="https://github.com/$repo"
+raw="https://raw.githubusercontent.com/$repo/main"
 tail -n +2 README.md |
     awk '/^## Development/ { exit } { print }' |
     sed -e "s#](docs/media/#](${raw}/docs/media/#g" -e "s#](docs/#](${github}/blob/main/docs/#g" |

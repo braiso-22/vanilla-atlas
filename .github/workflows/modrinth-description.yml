@@ -35,6 +35,6 @@ jobs:
           curl --fail-with-body -sS -X PATCH "https://api.modrinth.com/v2/project/$project" \
             -H "Authorization: $MODRINTH_TOKEN" \
             -H "Content-Type: application/json" \
-            -H "User-Agent: braiso-22/vanilla-atlas (github.com/braiso-22/vanilla-atlas)" \
+            -H "User-Agent: $GITHUB_REPOSITORY (github.com/$GITHUB_REPOSITORY)" \
             --data-binary "@$RUNNER_TEMP/body.json"
           echo "Description of $project updated"
