@@ -133,10 +133,9 @@ class AtlasVideos(private val context: ClientGameTestContext, private val frames
         click() // and leaves it in the inventory
         record(10)
         moveTo(atlasCell(0), 20)
-        input.holdKey { it.keyShift }
         record(5)
-        click() // shift-click: straight to the inventory
-        input.releaseKey { it.keyShift }
+        context.shiftClick() // straight to the inventory
+        record(3)
         record(15)
         moveTo(atlasPos(AtlasMenu.EMPTY_MAPS_X + 8, AtlasMenu.EMPTY_MAPS_Y + 8), 20)
         record(20)

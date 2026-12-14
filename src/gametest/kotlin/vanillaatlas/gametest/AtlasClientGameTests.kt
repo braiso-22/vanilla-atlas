@@ -149,6 +149,23 @@ class AtlasClientGameTests : FabricClientGameTest {
                 check(takenCenter) { "the taken map is no longer inside" }
             }
 
+            // Shift + click on the next map: straight to the inventory, the one on the cursor stays.
+            val (nx, ny) = context.computeOnClient<Pair<Double, Double>, RuntimeException> { mc ->
+                val (cx, cy) = (mc.currentScreen as AtlasScreen).mapCellCenter(0)
+                val scale = mc.window.guiScale.toDouble()
+                cx * scale to cy * scale
+            }
+            context.input.setCursorPos(nx, ny)
+            context.waitTick()
+            context.shiftClick()
+            context.waitTicks(5)
+            server.runOnServer<RuntimeException> { s ->
+                val player = s.playerList.players.single()
+                val inside = AtlasItem.contentsOf(player.mainHandItem).maps.size
+                val inInventory = (0 until player.inventory.containerSize).count { player.inventory.getItem(it).`is`(Items.FILLED_MAP) }
+                check(inside == 6 && inInventory == 1) { "shift-click moves a map to the inventory: $inside inside, $inInventory in the inventory" }
+            }
+
             // «Ver el mapa»: the maps where they are; dragging moves the view.
             context.clickScreenButton("gui.vanilla_atlas.mode.list")
             context.waitTicks(5)

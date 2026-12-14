@@ -41,6 +41,10 @@ viene de la plantilla (`scripts/sync-template.sh`): se cambia allí.
 - 2026-12-14: probado en local con Fabric API `0.169.4` (26.3 y 26.4) y NeoForge `26.4.0.25-beta`:
   build y game tests en las cuatro 26.x, y el mod carga en servidores NeoForge 26.1, 26.2, 26.3 y
   26.4.
+- 2026-12-14: **shift-clic en client tests**: la entrada simulada de Fabric API hace los clics sin
+  modificadores y las pantallas leen Shift de ahí, así que mantener Shift no sirve. Va un
+  `ClientCompat.kt` compartido (copiado a `<paquete>.gametest`) con `shiftClick()` y
+  `currentScreen` (la pantalla abierta, que cambia de sitio en 26.2). Visto en Mixed Meals.
 
 ## Abierto
 
